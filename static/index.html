@@ -1187,6 +1187,9 @@
       body.innerHTML = msgs
         .map((m, idx) => {
           const isHeader = idx === 0 || (m.label || "").startsWith("요약표");
+          const btnHtml = (m.button_title && m.url)
+            ? `<a class="kakao-bubble-btn" href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.button_title)}</a>`
+            : "";
           return `
             <div class="kakao-bubble ${isHeader ? "header-bubble" : ""}">
               <div class="kakao-bubble-top">
@@ -1196,9 +1199,7 @@
                 <span style="flex-shrink:0; font-weight:700;">${m.char_count}/200자</span>
               </div>
               <div class="kakao-bubble-text">${escapeHtml(m.text)}</div>
-              <a class="kakao-bubble-btn" href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">
-                ${escapeHtml(m.button_title)}
-              </a>
+              ${btnHtml}
             </div>
           `;
         })

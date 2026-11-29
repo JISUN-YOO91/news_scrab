@@ -265,6 +265,14 @@ def render_kakao_chat_preview(messages: list[Any], target_desc: str, summary_met
         safe_url = html.escape(msg.url)
         safe_btn = html.escape(msg.button_title)
         safe_label = html.escape(msg.label)
+        btn_html = (
+            f'<a href="{safe_url}" target="_blank" rel="noopener noreferrer" '
+            f'style="display:block;margin-top:8px;padding:7px;text-align:center;border-radius:8px;'
+            f'background:rgba(241,245,249,0.92);color:#1e293b;text-decoration:none;'
+            f'font-size:12px;font-weight:700;border:1px solid #e2e8f0;">{safe_btn}</a>'
+            if safe_btn and safe_url
+            else ""
+        )
         bubbles.append(
             f'<div style="background:{bg};border-radius:12px;padding:11px 13px;margin-bottom:10px;'
             f'box-shadow:0 1px 5px rgba(15,23,42,0.08);color:#191919;">'
@@ -275,10 +283,7 @@ def render_kakao_chat_preview(messages: list[Any], target_desc: str, summary_met
             f'<span style="flex-shrink:0;">{len(msg.text)}/200자</span>'
             f"</div>"
             f'<div style="font-size:13px;line-height:1.55;word-break:break-word;">{safe_text}</div>'
-            f'<a href="{safe_url}" target="_blank" rel="noopener noreferrer" '
-            f'style="display:block;margin-top:8px;padding:7px;text-align:center;border-radius:8px;'
-            f'background:rgba(241,245,249,0.92);color:#1e293b;text-decoration:none;'
-            f'font-size:12px;font-weight:700;border:1px solid #e2e8f0;">{safe_btn}</a>'
+            f"{btn_html}"
             f"</div>"
         )
 

@@ -54,16 +54,21 @@ class KakaoMessagePayload:
     one_line_summary: str = ""
 
     def to_template_object(self) -> dict[str, Any]:
-        safe_url = self.url or "https://news.naver.com"
-        return {
+        payload: dict[str, Any] = {
             "object_type": "text",
             "text": self.text[:MAX_TEXT_LENGTH],
-            "link": {
-                "web_url": safe_url,
-                "mobile_web_url": safe_url,
-            },
-            "button_title": self.button_title,
+            "link": (
+                {
+                    "web_url": self.url,
+                    "mobile_web_url": self.url,
+                }
+                if self.url
+                else {}
+            ),
         }
+        if self.button_title:
+            payload["button_title"] = self.button_title
+        return payload
 
 
 def _truncate(text: str, limit: int) -> str:
@@ -247,16 +252,14 @@ def build_summary_table_messages(
     )
     row_lines = [f"{reg} | {cat} | {cnt}건" for (reg, cat), cnt in sorted_rows]
 
-    header_base = "[📊 기사 요약표]\n지역 | 분야 | 건수\n----------------"
-    footer_line = f"----------------\n합계: 총 {len(articles)}건"
+    header_sample = f"[📊 기사 요약표 (총 {len(articles)}건) 1/2]\n지역 | 분야 | 건수\n----------------"
 
     # 200자 제한을 넘지 않도록 행을 묶어 1개(또는 필요 시 2개 이상)의 표 카드로 분할
     chunks: list[list[str]] = []
     current: list[str] = []
     for line in row_lines:
         test_lines = current + [line]
-        # 마지막 청크에는 footer_line이 붙는 여유 길이까지 함께 계산
-        estimated = "\n".join([header_base + " (1/2)"] + test_lines + [footer_line])
+        estimated = "\n".join([header_sample] + test_lines)
         if current and len(estimated) > MAX_TEXT_LENGTH:
             chunks.append(current)
             current = [line]
@@ -269,20 +272,18 @@ def build_summary_table_messages(
     total_chunks = len(chunks)
     for idx, chunk in enumerate(chunks, start=1):
         title_line = (
-            f"[📊 기사 요약표 ({idx}/{total_chunks})]"
+            f"[📊 기사 요약표 (총 {len(articles)}건) {idx}/{total_chunks}]"
             if total_chunks > 1
-            else "[📊 기사 요약표]"
+            else f"[📊 기사 요약표 (총 {len(articles)}건)]"
         )
         parts = [title_line, "지역 | 분야 | 건수", "----------------", *chunk]
-        if idx == total_chunks:
-            parts.append(footer_line)
         text = "\n".join(parts)[:MAX_TEXT_LENGTH]
         payloads.append(
             KakaoMessagePayload(
                 label="요약표" if total_chunks == 1 else f"요약표 ({idx}/{total_chunks})",
                 text=text,
-                url="https://news.naver.com",
-                button_title="네이버 뉴스",
+                url="",
+                button_title="",
             )
         )
     return payloads
