@@ -532,6 +532,39 @@ class TestWebHelpers(unittest.TestCase):
             self.assertIn("형사사법", rows[0]["content"])
             self.assertTrue(archive.jsonl_path.exists())
 
+    def test_refresh_token_expiry_warning_one_day_before(self) -> None:
+        mock_resp = MagicMock(status_code=200, text='{"result_code":0}')
+        mock_session = MagicMock()
+        mock_session.post.return_value = mock_resp
+
+        notifier = KakaoNotifier(
+            rest_api_key="k",
+            access_token="valid",
+            refresh_token="ref",
+            session=mock_session,
+        )
+        # 2026-11-29 발급 -> +60일 = 2027-01-28 만료
+        warned_d2, left_d2 = notifier.check_and_warn_refresh_token_expiry(
+            issued_at_str="2026-11-29",
+            ttl_days=60,
+            warn_before_days=1,
+            today=date(2027, 1, 26),
+        )
+        self.assertFalse(warned_d2)
+        self.assertEqual(left_d2, 2)
+        mock_session.post.assert_not_called()
+
+        # 만료 1일 전 (2027-01-27) -> 나와의 채팅 경고 발송
+        warned_d1, left_d1 = notifier.check_and_warn_refresh_token_expiry(
+            issued_at_str="2026-11-29",
+            ttl_days=60,
+            warn_before_days=1,
+            today=date(2027, 1, 27),
+        )
+        self.assertTrue(warned_d1)
+        self.assertEqual(left_d1, 1)
+        mock_session.post.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

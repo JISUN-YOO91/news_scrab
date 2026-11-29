@@ -14,6 +14,7 @@ import webbrowser
 from dotenv import load_dotenv
 import requests
 
+from curriculum import DEFAULT_CONFIG_PATH, load_config, save_config
 from kakao_notifier import (
     DEFAULT_TOKEN_PATH,
     KAKAO_TOKEN_URL,
@@ -181,11 +182,19 @@ def main() -> int:
         token_data = response.json()
         existing = notifier._load_tokens()
         existing.update(token_data)
-        existing["updated_at"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S")
+        now_kst = datetime.now(KST)
+        existing["updated_at"] = now_kst.strftime("%Y-%m-%d %H:%M:%S")
+        existing["refresh_token_issued_at"] = now_kst.date().isoformat()
         DEFAULT_TOKEN_PATH.write_text(
             json.dumps(existing, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        try:
+            cfg = load_config(DEFAULT_CONFIG_PATH)
+            cfg.setdefault("kakao", {})["refresh_token_issued_at"] = now_kst.date().isoformat()
+            save_config(cfg, DEFAULT_CONFIG_PATH)
+        except OSError:
+            pass
         print(f"\n[성공] 토큰이 저장되었습니다 -> {DEFAULT_TOKEN_PATH}")
 
         notifier = KakaoNotifier(

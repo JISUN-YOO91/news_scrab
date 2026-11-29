@@ -177,6 +177,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="실제로 카카오톡을 보내지 않고 전송될 메시지 미리보기만 출력합니다.",
     )
+    parser.add_argument(
+        "--no-record-sent",
+        action="store_true",
+        help="테스트 발송 시 sent_history.json에 발송 이력을 기록하지 않습니다.",
+    )
     return parser
 
 
@@ -594,9 +599,12 @@ def collect_once(
             else:
                 try:
                     sent_count = notifier.send_digest(messages, mode=kakao_mode, dry_run=False)
-                    for art in targets_for_kakao:
-                        art.sent_to_kakao = True
-                    recorded = sent_store.record_sent(targets_for_kakao)
+                    if not getattr(args, "no_record_sent", False):
+                        for art in targets_for_kakao:
+                            art.sent_to_kakao = True
+                        recorded = sent_store.record_sent(targets_for_kakao)
+                    else:
+                        recorded = 0
                     target_label = (
                         f"친구({', '.join(notifier.receiver_names)})"
                         if kakao_mode == "friends"
@@ -610,6 +618,29 @@ def collect_once(
                     )
                 except KakaoNotifierError as exc:
                     logger.error("카카오톡 전송 실패: %s", exc)
+
+                # 카카오 리프레시 토큰 만료 D-1 경고 체크 (본인 '나와의 채팅'으로만 발송)
+                issued_at = (
+                    os.getenv("KAKAO_REFRESH_TOKEN_ISSUED_AT", "").strip()
+                    or str(kakao_cfg.get("refresh_token_issued_at", "")).strip()
+                )
+                if issued_at:
+                    try:
+                        warned, days_left = notifier.check_and_warn_refresh_token_expiry(
+                            issued_at_str=issued_at,
+                            ttl_days=int(kakao_cfg.get("refresh_token_ttl_days", 60)),
+                            warn_before_days=int(kakao_cfg.get("warn_before_expiry_days", 1)),
+                            dry_run=False,
+                        )
+                        if warned:
+                            logger.warning(
+                                "카카오 리프레시 토큰 만료 임박 경고 전송 완료 (남은 일수: %s일)",
+                                days_left,
+                            )
+                        elif days_left is not None:
+                            logger.info("카카오 리프레시 토큰 잔여 유효기간: 약 %d일", days_left)
+                    except KakaoNotifierError as exc:
+                        logger.error("토큰 만료 경고 전송 실패: %s", exc)
 
     # 일일 파일(data/) 및 영구 분석용 아카이브(archive/news_archive.csv & .jsonl) 저장
     saved_paths = storage.save(

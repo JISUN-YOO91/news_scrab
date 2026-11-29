@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -520,3 +520,56 @@ class KakaoNotifier:
             if delay_seconds > 0 and idx < len(messages) - 1:
                 time.sleep(delay_seconds)
         return sent
+
+    def check_and_warn_refresh_token_expiry(
+        self,
+        issued_at_str: str,
+        ttl_days: int = 60,
+        warn_before_days: int = 1,
+        today: date | None = None,
+        dry_run: bool = False,
+    ) -> tuple[bool, int | None]:
+        """리프레시 토큰 만료 임박(기본 D-1 이하) 시 본인 '나와의 채팅'으로 경고 메시지를 보낸다.
+
+        반환: (경고 발송 여부, 남은 일수)
+        """
+        raw = (issued_at_str or "").strip()
+        if not raw:
+            return False, None
+        try:
+            issued_date = date.fromisoformat(raw[:10])
+        except ValueError:
+            return False, None
+
+        current_day = today or datetime.now(KST).date()
+        expires_at = issued_date + timedelta(days=ttl_days)
+        days_left = (expires_at - current_day).days
+
+        if days_left > warn_before_days:
+            return False, days_left
+
+        if days_left > 0:
+            headline = f"만료까지 {days_left}일 남았습니다 (만료 예정일: {expires_at.isoformat()})."
+        elif days_left == 0:
+            headline = f"오늘({expires_at.isoformat()}) 만료됩니다!"
+        else:
+            headline = f"만료 예정일({expires_at.isoformat()})이 {abs(days_left)}일 지났습니다!"
+
+        warn_text = (
+            f"⚠️ [카카오 리프레시 토큰 갱신 알림]\n"
+            f"{headline}\n"
+            f"PC에서 kakao_auth.py 실행 후 print_secrets_guide.py로 새 토큰을 Secrets에 반영해 주세요."
+        )[:MAX_TEXT_LENGTH]
+
+        warn_msg = KakaoMessagePayload(
+            label="토큰 만료 경고",
+            text=warn_text,
+            url="https://developers.kakao.com",
+            button_title="카카오 디벨로퍼스",
+        )
+        if dry_run:
+            print(f"\n[토큰 만료 경고 미리보기]\n{warn_text}\n")
+            return True, days_left
+
+        self.send_single(warn_msg)
+        return True, days_left

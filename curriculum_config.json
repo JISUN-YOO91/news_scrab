@@ -17,7 +17,10 @@
     "enabled": true,
     "mode": "friends",
     "max_domestic": 3,
-    "max_per_overseas_region": 2
+    "max_per_overseas_region": 2,
+    "refresh_token_issued_at": "2026-11-29",
+    "refresh_token_ttl_days": 60,
+    "warn_before_expiry_days": 1
   },
   "profiles": {
     "중2_사회": {
