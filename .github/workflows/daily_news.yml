@@ -1,0 +1,62 @@
+name: Daily Naver News Briefing to KakaoTalk
+
+on:
+  schedule:
+    # UTC 23:00 = 한국시간(KST) 매일 오전 08:00
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+    inputs:
+      keywords:
+        description: "임시 추가 키워드 (비워두면 이번 주 중2 사회 커리큘럼 키워드 사용)"
+        required: false
+        default: ""
+      kakao_mode:
+        description: "전송 대상 (friends / me / both)"
+        required: false
+        default: "friends"
+
+jobs:
+  collect-and-send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run daily collector and send KakaoTalk briefing
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+          KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+          KAKAO_REFRESH_TOKEN: ${{ secrets.KAKAO_REFRESH_TOKEN }}
+          KAKAO_RECEIVER_UUIDS: ${{ secrets.KAKAO_RECEIVER_UUIDS }}
+          KAKAO_RECEIVER_NAMES: ${{ secrets.KAKAO_RECEIVER_NAMES }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OUTPUT_FORMAT: "all"
+        run: |
+          ARGS="--once --no-dedup"
+          if [ -n "${{ github.event.inputs.keywords }}" ]; then
+            ARGS="$ARGS --keywords \"${{ github.event.inputs.keywords }}\""
+          fi
+          if [ -n "${{ github.event.inputs.kakao_mode }}" ]; then
+            ARGS="$ARGS --kakao-mode ${{ github.event.inputs.kakao_mode }}"
+          fi
+          eval python collector.py $ARGS
+
+      - name: Upload daily news archive
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-news-${{ github.run_id }}
+          path: data/
+          retention-days: 30

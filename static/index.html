@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>네이버 뉴스 자동 수집 &amp; 카카오톡 브리핑</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --kakao-yellow: #fee500;
+      --kakao-yellow-hover: #f5dc00;
+      --kakao-text: #191919;
+      --kakao-bg: #bacee0;
+      --success: #059669;
+      --danger: #dc2626;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+    .dot.off { background: #94a3b8; }
+    .sched-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+    }
+    .sched-box input[type="time"] {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .sched-box input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 22px auto 48px;
+      padding: 0 20px;
+    }
+
+    /* Control Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .col-3 { grid-column: span 3; }
+    .col-4 { grid-column: span 4; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    label.field-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    input[type="text"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .curriculum-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #1e3a8a;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .kw-tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Quick date & mode row */
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .date-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .preset-btn {
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover { background: #e2e8f0; }
+    .preset-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .radio-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .radio-group label {
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #475569;
+      user-select: none;
+    }
+    .radio-group input { display: none; }
+    .radio-group input:checked + span {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .radio-group span {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 7px;
+      transition: all 0.15s;
+    }
+
+    /* Press Chips */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .press-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .press-chip:hover { border-color: #94a3b8; }
+    .press-chip.selected {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    .press-chip.extra { display: none; }
+    .press-chip.extra.visible { display: inline-block; }
+
+    /* Action Bar */
+    .action-bar {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, opacity 0.15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-kakao {
+      background: var(--kakao-yellow);
+      color: var(--kakao-text);
+    }
+    .btn-kakao:hover:not(:disabled) { background: var(--kakao-yellow-hover); }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+
+    /* Main Split Workspace */
+    .workspace {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(350px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Left: News Results */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab-btn .cnt {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      font-size: 11px;
+    }
+    .tab-btn.active .cnt {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .toolbar-mini {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .mini-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .mini-link:hover { text-decoration: underline; }
+    .download-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #1e293b;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+    .download-pill:hover { background: #cbd5e1; }
+
+    .article-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .article-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fff;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .article-card.checked {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+    .article-check {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .article-body { flex: 1; min-width: 0; }
+    .article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+    .badge-domestic { background: #dbeafe; color: #1d4ed8; }
+    .badge-overseas { background: #fce7f3; color: #be185d; }
+    .badge-category { background: #fef3c7; color: #92400e; }
+    .badge-press { background: #e2e8f0; color: #1e293b; }
+    .badge-press-한겨레 { background: #dcfce7; color: #166534; }
+    .badge-press-JTBC { background: #ede9fe; color: #6d28d9; }
+    .badge-press-중앙일보 { background: #ffedd5; color: #c2410c; }
+    .badge-press-경향신문 { background: #e0f2fe; color: #0369a1; }
+    .pub-date { color: var(--muted); }
+    .article-title {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      margin-bottom: 5px;
+      line-height: 1.4;
+    }
+    .article-title:hover { color: var(--primary); text-decoration: underline; }
+    .article-desc {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.55;
+    }
+    .article-url {
+      font-size: 11.5px;
+      color: #64748b;
+      word-break: break-all;
+      text-decoration: none;
+    }
+    .article-url:hover { color: var(--primary); }
+
+    /* Right: KakaoTalk Chatroom Preview */
+    .kakao-panel {
+      position: sticky;
+      top: 84px;
+      padding: 0;
+      overflow: hidden;
+    }
+    .kakao-header {
+      background: #a9bdce;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kakao-header-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .kakao-header-sub {
+      font-size: 12px;
+      color: #334155;
+    }
+    .kakao-chat-body {
+      background: var(--kakao-bg);
+      padding: 16px;
+      max-height: 620px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .kakao-bubble {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      max-width: 96%;
+      align-self: flex-end;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+    .kakao-bubble.header-bubble {
+      background: var(--kakao-yellow);
+    }
+    .kakao-bubble-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 11.5px;
+      color: #475569;
+    }
+    .kakao-bubble-meta {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .kakao-bubble-meta-title {
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .kakao-bubble-meta-summary {
+      display: block;
+      margin-top: 2px;
+      font-weight: 500;
+      color: #475569;
+      white-space: normal;
+    }
+    .kakao-bubble-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+      color: #191919;
+      line-height: 1.5;
+    }
+    .kakao-bubble-btn {
+      display: block;
+      margin-top: 9px;
+      padding: 7px 10px;
+      text-align: center;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #1e293b;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid #e2e8f0;
+    }
+    .kakao-bubble.header-bubble .kakao-bubble-btn {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(0, 0, 0, 0.08);
+    }
+    .kakao-footer {
+      padding: 14px 16px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Empty & Loading */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 38px; margin-bottom: 10px; }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s;
+      z-index: 100;
+      max-width: 420px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+      .kakao-panel { position: static; }
+      .col-3, .col-4, .col-5, .col-6, .col-8 { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <h1>📰 네이버 뉴스 브리핑 &amp; 카카오톡 전송기</h1>
+        <div class="brand-sub">지정 언론사 · 주간 사회 커리큘럼 · 국내/해외 5권역 분류</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="sched-box" title="웹 UI가 실행 중일 때 매일 지정한 시각에 자동 수집·전송합니다">
+        <span class="dot" id="schedDot"></span>
+        <span>매일 자동</span>
+        <input type="time" id="schedTimeInput" value="08:00" />
+        <label style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+          <input type="checkbox" id="schedEnabledCheck" checked />
+          <span id="schedLabel">ON</span>
+        </label>
+      </div>
+      <div class="status-pill" id="kakaoStatusPill">
+        <span class="dot off" id="kakaoDot"></span>
+        <span id="kakaoStatusText">카카오 상태 확인 중...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 상단 검색 / 설정 패널 -->
+    <section class="card">
+      <div class="controls-grid">
+        <!-- 프로필 & 주차 -->
+        <div class="field col-3">
+          <label class="field-label" for="profileSelect">학년 / 주제 프로필</label>
+          <select id="profileSelect"></select>
+        </div>
+        <div class="field col-3">
+          <label class="field-label" for="weekSelect">주간 커리큘럼 주차</label>
+          <select id="weekSelect"></select>
+        </div>
+
+        <!-- 키워드 직접 입력 -->
+        <div class="field col-6">
+          <label class="field-label" for="keywordsInput">
+            <span>뉴스 키워드 직접 입력 (쉼표로 구분)</span>
+            <span style="font-weight:500; color:#64748b;">비워두면 이번 주 커리큘럼 키워드 사용</span>
+          </label>
+          <div class="inline-row">
+            <input
+              type="text"
+              id="keywordsInput"
+              placeholder="예: 인공지능, 기후위기, 청소년 인권"
+              style="flex:1; min-width:200px;"
+            />
+            <div class="radio-group" title="직접 입력한 키워드를 주간 커리큘럼에 추가할지, 대체할지 선택">
+              <label>
+                <input type="radio" name="keywordMode" value="append" checked />
+                <span>주제+추가</span>
+              </label>
+              <label>
+                <input type="radio" name="keywordMode" value="replace" />
+                <span>입력만</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 이번 주 주제 배너 -->
+        <div class="col-12">
+          <div class="curriculum-banner" id="curriculumBanner">
+            <strong>이번 주 주제:</strong> 불러오는 중...
+          </div>
+        </div>
+
+        <!-- 수집 기간 -->
+        <div class="field col-6">
+          <label class="field-label">수집 기간 (기사 발행일 기준)</label>
+          <div class="inline-row">
+            <button type="button" class="preset-btn" data-days="1">최근 24시간</button>
+            <button type="button" class="preset-btn active" data-days="3">최근 3일</button>
+            <button type="button" class="preset-btn" data-days="7">최근 7일</button>
+            <button type="button" class="preset-btn" data-days="30">최근 30일</button>
+            <button type="button" class="preset-btn" data-days="all">전체</button>
+          </div>
+          <div class="date-inputs" style="margin-top:4px;">
+            <input type="date" id="dateFrom" />
+            <span style="color:#64748b; font-weight:700;">~</span>
+            <input type="date" id="dateTo" />
+          </div>
+        </div>
+
+        <!-- 언론사 선택 -->
+        <div class="field col-6">
+          <label class="field-label">
+            <span>지정 언론사</span>
+            <button type="button" class="mini-link" id="toggleExtraPressBtn">+ 다른 언론사 더보기</button>
+          </label>
+          <div class="chip-wrap" id="pressChipWrap"></div>
+        </div>
+      </div>
+
+      <!-- 하단 메인 버튼 바 -->
+      <div class="action-bar">
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="searchBtn">
+            🔍 뉴스 검색
+          </button>
+          <button type="button" class="btn btn-secondary" id="saveConfigBtn">
+            💾 현재 설정 저장
+          </button>
+        </div>
+
+        <div class="btn-group">
+          <select id="kakaoModeSelect" style="width:auto; min-width:170px; font-weight:600;">
+            <option value="friends">친구에게 보내기</option>
+            <option value="me">나에게 보내기</option>
+            <option value="both">나 + 친구 둘 다</option>
+          </select>
+          <button type="button" class="btn btn-kakao" id="sendKakaoBtn" disabled>
+            💬 카카오톡 메시지 전송
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 결과 영역: 좌측 뉴스 목록 / 우측 카톡 미리보기 -->
+    <section class="workspace">
+      <!-- 좌측: 검색 결과 리스트 -->
+      <div class="card">
+        <div class="section-header">
+          <h2 id="resultsHeading">수집된 뉴스 결과</h2>
+          <div id="downloadLinks"></div>
+        </div>
+
+        <div class="tabs" id="regionTabs">
+          <button type="button" class="tab-btn active" data-filter="ALL">전체 <span class="cnt" id="cnt-ALL">0</span></button>
+          <button type="button" class="tab-btn" data-filter="국내">국내 <span class="cnt" id="cnt-국내">0</span></button>
+          <button type="button" class="tab-btn" data-filter="북미">해외·북미 <span class="cnt" id="cnt-북미">0</span></button>
+          <button type="button" class="tab-btn" data-filter="동북아">해외·동북아 <span class="cnt" id="cnt-동북아">0</span></button>
+          <button type="button" class="tab-btn" data-filter="중동">해외·중동 <span class="cnt" id="cnt-중동">0</span></button>
+          <button type="button" class="tab-btn" data-filter="유럽">해외·유럽 <span class="cnt" id="cnt-유럽">0</span></button>
+          <button type="button" class="tab-btn" data-filter="동남아">해외·동남아 <span class="cnt" id="cnt-동남아">0</span></button>
+        </div>
+
+        <div class="toolbar-mini" id="selectionToolbar" style="display:none;">
+          <span id="selectionSummary">카카오톡 전송 선택: 0건</span>
+          <div>
+            <button type="button" class="mini-link" id="selectRecommendedBtn">추천 선택(국내3+해외각2)</button>
+            <button type="button" class="mini-link" id="selectTabAllBtn">현재 탭 전체선택</button>
+            <button type="button" class="mini-link" id="clearSelectionBtn">전체 해제</button>
+          </div>
+        </div>
+
+        <div class="article-list" id="articleList">
+          <div class="empty-state">
+            <div class="icon">🗞️</div>
+            <div><strong>상단에서 조건을 확인하고 [뉴스 검색] 버튼을 눌러주세요.</strong></div>
+            <div style="font-size:13px; margin-top:6px;">
+              지정한 언론사 기사만 국내·해외(북미/동북아/중동/유럽/동남아)로 정리해 드립니다.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우측: 카카오톡 전송 미리보기 -->
+      <aside class="card kakao-panel">
+        <div class="kakao-header">
+          <div>
+            <div class="kakao-header-title">💬 카카오톡 전송 미리보기</div>
+            <div class="kakao-header-sub" id="kakaoPreviewSub">검색 후 전송될 말풍선이 여기에 표시됩니다.</div>
+          </div>
+        </div>
+
+        <div class="kakao-chat-body" id="kakaoPreviewBody">
+          <div class="empty-state" style="color:#334155;">
+            <div class="icon">📱</div>
+            <div><strong>보내질 카카오톡 내용이 여기에 표시됩니다.</strong></div>
+            <div style="font-size:12.5px; margin-top:6px;">
+              왼쪽 기사 카드의 체크박스를 바꾸면<br />전송될 메시지가 실시간으로 업데이트됩니다.
+            </div>
+          </div>
+        </div>
+
+        <div class="kakao-footer">
+          <button type="button" class="btn btn-kakao" id="sendKakaoBtn2" style="width:100%;" disabled>
+            💬 위 내용 그대로 카카오톡 전송하기
+          </button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CORE_PRESS = ["한겨레", "JTBC", "중앙일보", "경향신문"];
+    const OVERSEAS_REGIONS = ["북미", "동북아", "중동", "유럽", "동남아"];
+
+    const state = {
+      config: null,
+      selectedPress: new Set(CORE_PRESS),
+      showExtraPress: false,
+      currentFilter: "ALL",
+      searchResult: null,
+      articles: [],
+      selectedIds: new Set(),
+      kakaoPreview: [],
+      summaryMethod: "원문 핵심 요약",
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, type = "") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "toast show" + (type ? ` ${type}` : "");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.className = "toast"; }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function applyDatePreset(days) {
+      document.querySelectorAll(".preset-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.days === String(days));
+      });
+      if (days === "all") {
+        $("dateFrom").value = "";
+        $("dateTo").value = "";
+        return;
+      }
+      const today = new Date();
+      const from = new Date();
+      from.setDate(today.getDate() - (Number(days) - 1));
+      $("dateFrom").value = formatDate(from);
+      $("dateTo").value = formatDate(today);
+    }
+
+    function renderProfileAndWeeks() {
+      const cfg = state.config;
+      const profileSelect = $("profileSelect");
+      profileSelect.innerHTML = "";
+      Object.entries(cfg.profiles).forEach(([name, info]) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === cfg.active_profile) opt.selected = true;
+        profileSelect.appendChild(opt);
+      });
+      populateWeeksForProfile(cfg.active_profile, cfg.week_override);
+    }
+
+    function populateWeeksForProfile(profileName, selectedWeekOverride) {
+      const profile = state.config.profiles[profileName];
+      const weekSelect = $("weekSelect");
+      weekSelect.innerHTML = "";
+
+      const autoOpt = document.createElement("option");
+      autoOpt.value = "";
+      autoOpt.textContent = `자동 (이번 주: ${state.config.active_week.week_number}주차)`;
+      if (selectedWeekOverride == null) autoOpt.selected = true;
+      weekSelect.appendChild(autoOpt);
+
+      (profile?.weeks || []).forEach((w) => {
+        const opt = document.createElement("option");
+        opt.value = String(w.week);
+        opt.textContent = `${w.week}주차 · ${w.title}`;
+        if (selectedWeekOverride === w.week) opt.selected = true;
+        weekSelect.appendChild(opt);
+      });
+      updateCurriculumBanner();
+    }
+
+    function updateCurriculumBanner() {
+      const profileName = $("profileSelect").value;
+      const profile = state.config.profiles[profileName];
+      if (!profile) return;
+      const weekVal = $("weekSelect").value;
+      const targetWeekNum = weekVal ? Number(weekVal) : state.config.active_week.week_number;
+      const weekObj =
+        profile.weeks.find((w) => w.week === targetWeekNum) || profile.weeks[0];
+
+      const kws = (weekObj?.keywords || [])
+        .map((k) => `<span class="kw-tag">#${escapeHtml(k)}</span>`)
+        .join(" ");
+
+      $("curriculumBanner").innerHTML = `
+        <strong>📚 ${escapeHtml(profileName)} ${weekObj.week}주차: ${escapeHtml(weekObj.title)}</strong>
+        <span style="color:#475569;">(${escapeHtml(profile.description || "")})</span>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; margin-left:auto;">${kws}</div>
+      `;
+    }
+
+    function renderPressChips() {
+      const wrap = $("pressChipWrap");
+      wrap.innerHTML = "";
+      (state.config.press_catalog || CORE_PRESS).forEach((name) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isExtra = !CORE_PRESS.includes(name);
+        btn.className =
+          "press-chip" +
+          (state.selectedPress.has(name) ? " selected" : "") +
+          (isExtra ? " extra" + (state.showExtraPress ? " visible" : "") : "");
+        btn.textContent = name;
+        btn.addEventListener("click", () => {
+          if (state.selectedPress.has(name)) {
+            state.selectedPress.delete(name);
+          } else {
+            state.selectedPress.add(name);
+          }
+          btn.classList.toggle("selected");
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderKakaoStatus() {
+      const k = state.config.kakao;
+      const dot = $("kakaoDot");
+      const text = $("kakaoStatusText");
+      const names = (k.receiver_names || []).join(", ");
+
+      if (k.configured) {
+        dot.classList.remove("off");
+        text.textContent = names
+          ? `카카오 연결됨 · 수신 친구: ${names}`
+          : "카카오 연결됨 (나에게 보내기 가능)";
+      } else {
+        dot.classList.add("off");
+        text.textContent = "카카오 미연동 (kakao_auth.py 필요)";
+      }
+
+      const modeSel = $("kakaoModeSelect");
+      modeSel.value = k.mode || "friends";
+      modeSel.options[0].textContent = names ? `친구에게 (${names})` : "친구에게 보내기";
+    }
+
+    function renderSchedulerStatus(sched) {
+      $("schedTimeInput").value = sched.schedule_time || "08:00";
+      $("schedEnabledCheck").checked = Boolean(sched.enabled);
+      $("schedLabel").textContent = sched.enabled ? "ON" : "OFF";
+      $("schedDot").classList.toggle("off", !sched.enabled);
+    }
+
+    function getCustomKeywordsFromInput() {
+      return $("keywordsInput")
+        .value.split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function getKeywordMode() {
+      const checked = document.querySelector('input[name="keywordMode"]:checked');
+      return checked ? checked.value : "append";
+    }
+
+    async function loadInitialConfig() {
+      try {
+        const res = await fetch("/api/config");
+        if (!res.ok) throw new Error("설정을 불러오지 못했습니다.");
+        state.config = await res.json();
+
+        state.selectedPress = new Set(state.config.press_filter || CORE_PRESS);
+        $("keywordsInput").value = (state.config.active_week.custom_keywords || []).join(", ");
+        const modeRadio = document.querySelector(
+          `input[name="keywordMode"][value="${state.config.custom_keyword_mode || "append"}"]`
+        );
+        if (modeRadio) modeRadio.checked = true;
+
+        renderProfileAndWeeks();
+        renderPressChips();
+        renderKakaoStatus();
+        renderSchedulerStatus(state.config.scheduler);
+        applyDatePreset(3);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function updateTabCounts() {
+      const arts = state.articles;
+      const counts = { ALL: arts.length, 국내: 0, 북미: 0, 동북아: 0, 중동: 0, 유럽: 0, 동남아: 0 };
+      arts.forEach((a) => {
+        if (a.scope === "해외" && counts[a.region] !== undefined) {
+          counts[a.region] += 1;
+        } else {
+          counts["국내"] += 1;
+        }
+      });
+      Object.entries(counts).forEach(([k, v]) => {
+        const el = $(`cnt-${k}`);
+        if (el) el.textContent = String(v);
+      });
+    }
+
+    function getVisibleArticles() {
+      if (state.currentFilter === "ALL") return state.articles;
+      if (state.currentFilter === "국내") return state.articles.filter((a) => a.scope !== "해외");
+      return state.articles.filter((a) => a.scope === "해외" && a.region === state.currentFilter);
+    }
+
+    function renderArticleList() {
+      const listEl = $("articleList");
+      const visible = getVisibleArticles();
+      $("selectionToolbar").style.display = state.articles.length ? "flex" : "none";
+      $("selectionSummary").textContent = `카카오톡 전송 선택: ${state.selectedIds.size}건 / 전체 ${state.articles.length}건`;
+
+      if (!state.articles.length) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🔍</div>
+            <div><strong>조건에 맞는 기사가 없습니다.</strong></div>
+            <div style="font-size:13px; margin-top:6px;">수집 기간을 넓히거나 키워드/언론사를 조정해 보세요.</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (!visible.length) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📭</div>
+            <div><strong>선택한 권역(${escapeHtml(state.currentFilter)})에 해당하는 기사가 없습니다.</strong></div>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = visible
+        .map((art) => {
+          const checked = state.selectedIds.has(art.id);
+          const scopeBadge =
+            art.scope === "해외"
+              ? `<span class="badge badge-overseas">해외 · ${escapeHtml(art.region)}</span>`
+              : `<span class="badge badge-domestic">국내</span>`;
+          const pressClass = CORE_PRESS.includes(art.press) ? `badge-press-${art.press}` : "";
+          return `
+            <article class="article-card ${checked ? "checked" : ""}" data-id="${art.id}">
+              <input type="checkbox" class="article-check" data-id="${art.id}" ${checked ? "checked" : ""} />
+              <div class="article-body">
+                <div class="article-meta">
+                  ${scopeBadge}
+                  <span class="badge badge-category">${escapeHtml(art.category || "사회")}</span>
+                  <span class="badge badge-press ${pressClass}">${escapeHtml(art.press)}</span>
+                  <span class="pub-date">${escapeHtml(art.pub_date)}</span>
+                  <span class="pub-date">· #${escapeHtml(art.keyword)}</span>
+                </div>
+                <a class="article-title" href="${escapeHtml(art.display_url)}" target="_blank" rel="noopener noreferrer">
+                  ${escapeHtml(art.title)}
+                </a>
+                <p class="article-desc">${escapeHtml(art.description)}</p>
+                <a class="article-url" href="${escapeHtml(art.display_url)}" target="_blank" rel="noopener noreferrer">
+                  ${escapeHtml(art.display_url)}
+                </a>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".article-check").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          const id = Number(e.target.dataset.id);
+          if (e.target.checked) state.selectedIds.add(id);
+          else state.selectedIds.delete(id);
+          e.target.closest(".article-card").classList.toggle("checked", e.target.checked);
+          $("selectionSummary").textContent = `카카오톡 전송 선택: ${state.selectedIds.size}건 / 전체 ${state.articles.length}건`;
+          refreshKakaoPreview();
+        });
+      });
+    }
+
+    function renderKakaoPreview() {
+      const body = $("kakaoPreviewBody");
+      const msgs = state.kakaoPreview;
+      const modeText = $("kakaoModeSelect").selectedOptions[0]?.textContent || "카카오톡";
+      const hasSendable = state.selectedIds.size > 0;
+
+      $("sendKakaoBtn").disabled = !hasSendable;
+      $("sendKakaoBtn2").disabled = !hasSendable;
+
+      if (!msgs.length || !hasSendable) {
+        $("kakaoPreviewSub").textContent = "전송할 기사를 1건 이상 선택해 주세요.";
+        body.innerHTML = `
+          <div class="empty-state" style="color:#334155;">
+            <div class="icon">📱</div>
+            <div><strong>선택된 기사가 없습니다.</strong></div>
+          </div>
+        `;
+        return;
+      }
+
+      $("kakaoPreviewSub").textContent = `대상: ${modeText} · 총 ${msgs.length}개 말풍선 · ${state.summaryMethod}`;
+      body.innerHTML = msgs
+        .map((m, idx) => {
+          const isHeader = idx === 0;
+          return `
+            <div class="kakao-bubble ${isHeader ? "header-bubble" : ""}">
+              <div class="kakao-bubble-top">
+                <div class="kakao-bubble-meta">
+                  <div class="kakao-bubble-meta-title">${idx + 1}/${msgs.length} · ${escapeHtml(m.label)}</div>
+                </div>
+                <span style="flex-shrink:0; font-weight:700;">${m.char_count}/200자</span>
+              </div>
+              <div class="kakao-bubble-text">${escapeHtml(m.text)}</div>
+              <a class="kakao-bubble-btn" href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer">
+                ${escapeHtml(m.button_title)}
+              </a>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function refreshKakaoPreview() {
+      const selectedArticles = state.articles.filter((a) => state.selectedIds.has(a.id));
+      if (!selectedArticles.length) {
+        state.kakaoPreview = [];
+        renderKakaoPreview();
+        return;
+      }
+      try {
+        const res = await fetch("/api/kakao/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            articles: selectedArticles,
+            topic_label: state.searchResult?.topic_label || "",
+            press_names: state.searchResult?.press_names || Array.from(state.selectedPress),
+            max_domestic: selectedArticles.length,
+            max_per_overseas_region: selectedArticles.length,
+          }),
+        });
+        if (!res.ok) throw new Error("미리보기 생성 실패");
+        const data = await res.json();
+        state.kakaoPreview = data.kakao_preview || [];
+        if (data.summary_method) state.summaryMethod = data.summary_method;
+        renderKakaoPreview();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function runSearch() {
+      const btn = $("searchBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> 뉴스 수집 중...`;
+
+      const weekVal = $("weekSelect").value;
+      const payload = {
+        profile: $("profileSelect").value,
+        week: weekVal ? Number(weekVal) : null,
+        custom_keywords: getCustomKeywordsFromInput(),
+        keyword_mode: getKeywordMode(),
+        press_list: Array.from(state.selectedPress),
+        date_from: $("dateFrom").value || null,
+        date_to: $("dateTo").value || null,
+        sort: "date",
+        save_files: true,
+      };
+
+      try {
+        const res = await fetch("/api/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "검색 중 오류가 발생했습니다.");
+
+        state.searchResult = data;
+        state.articles = data.articles || [];
+        state.selectedIds = new Set(
+          state.articles.filter((a) => a.selected_for_kakao).map((a) => a.id)
+        );
+        state.kakaoPreview = data.kakao_preview || [];
+        state.summaryMethod = data.summary_method || "원문 핵심 요약";
+        state.currentFilter = "ALL";
+        document.querySelectorAll(".tab-btn").forEach((t) => {
+          t.classList.toggle("active", t.dataset.filter === "ALL");
+        });
+
+        $("resultsHeading").textContent = `수집 결과: ${data.topic_label} (${data.counts.total}건)`;
+        $("downloadLinks").innerHTML = (data.saved_files || [])
+          .map((fname) => {
+            const ext = fname.split(".").pop().toUpperCase();
+            return `<a class="download-pill" href="/api/download/${encodeURIComponent(fname)}" download>⬇ ${ext}</a>`;
+          })
+          .join("");
+
+        updateTabCounts();
+        renderArticleList();
+        renderKakaoPreview();
+        showToast(
+          `검색 완료! 국내 ${data.counts.domestic}건 · 해외 ${data.counts.overseas}건 수집`,
+          "success"
+        );
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "🔍 뉴스 검색";
+      }
+    }
+
+    async function sendKakaoMessages() {
+      const selectedArticles = state.articles.filter((a) => state.selectedIds.has(a.id));
+      if (!selectedArticles.length) {
+        showToast("전송할 기사를 1건 이상 선택해 주세요.", "error");
+        return;
+      }
+
+      const mode = $("kakaoModeSelect").value;
+      const modeText = $("kakaoModeSelect").selectedOptions[0]?.textContent || mode;
+      if (!confirm(`[${modeText}]로 총 ${state.kakaoPreview.length}개 메시지를 카카오톡 전송할까요?`)) {
+        return;
+      }
+
+      const btn1 = $("sendKakaoBtn");
+      const btn2 = $("sendKakaoBtn2");
+      btn1.disabled = true;
+      btn2.disabled = true;
+      btn1.textContent = "전송 중...";
+      btn2.textContent = "전송 중...";
+
+      try {
+        const res = await fetch("/api/kakao/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            articles: selectedArticles,
+            topic_label: state.searchResult?.topic_label || "",
+            press_names: state.searchResult?.press_names || Array.from(state.selectedPress),
+            mode,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "카카오톡 전송 실패");
+
+        showToast(`전송 완료! [${data.target_label}]로 ${data.message_cards}개 메시지 발송`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn1.disabled = false;
+        btn2.disabled = false;
+        btn1.textContent = "💬 카카오톡 메시지 전송";
+        btn2.textContent = "💬 위 내용 그대로 카카오톡 전송하기";
+      }
+    }
+
+    async function saveCurrentConfig() {
+      const weekVal = $("weekSelect").value;
+      try {
+        const res = await fetch("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            active_profile: $("profileSelect").value,
+            use_auto_week: !weekVal,
+            week_override: weekVal ? Number(weekVal) : null,
+            custom_keywords: getCustomKeywordsFromInput(),
+            custom_keyword_mode: getKeywordMode(),
+            press_filter: Array.from(state.selectedPress),
+            schedule_time: $("schedTimeInput").value,
+            kakao_mode: $("kakaoModeSelect").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "설정 저장 실패");
+        state.config = data.config;
+        showToast("현재 설정을 curriculum_config.json에 저장했습니다!", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function updateScheduler() {
+      const enabled = $("schedEnabledCheck").checked;
+      const schedule_time = $("schedTimeInput").value || "08:00";
+      try {
+        const res = await fetch("/api/scheduler/toggle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ enabled, schedule_time }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "스케줄러 변경 실패");
+        renderSchedulerStatus(data.scheduler);
+        showToast(
+          enabled ? `매일 ${schedule_time} 자동 수집·전송이 켜졌습니다.` : "자동 스케줄러가 꺼졌습니다.",
+          "success"
+        );
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // Event bindings
+    $("profileSelect").addEventListener("change", (e) => {
+      populateWeeksForProfile(e.target.value, null);
+    });
+    $("weekSelect").addEventListener("change", updateCurriculumBanner);
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyDatePreset(btn.dataset.days));
+    });
+    ["dateFrom", "dateTo"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+      });
+    });
+
+    $("toggleExtraPressBtn").addEventListener("click", () => {
+      state.showExtraPress = !state.showExtraPress;
+      $("toggleExtraPressBtn").textContent = state.showExtraPress
+        ? "- 기본 언론사만 보기"
+        : "+ 다른 언론사 더보기";
+      renderPressChips();
+    });
+
+    $("searchBtn").addEventListener("click", runSearch);
+    $("keywordsInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runSearch();
+    });
+    $("saveConfigBtn").addEventListener("click", saveCurrentConfig);
+    $("sendKakaoBtn").addEventListener("click", sendKakaoMessages);
+    $("sendKakaoBtn2").addEventListener("click", sendKakaoMessages);
+    $("kakaoModeSelect").addEventListener("change", renderKakaoPreview);
+
+    $("schedEnabledCheck").addEventListener("change", updateScheduler);
+    $("schedTimeInput").addEventListener("change", updateScheduler);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.currentFilter = btn.dataset.filter;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderArticleList();
+      });
+    });
+
+    $("selectRecommendedBtn").addEventListener("click", () => {
+      const next = new Set();
+      let dom = 0;
+      const ovCounts = Object.fromEntries(OVERSEAS_REGIONS.map((r) => [r, 0]));
+      const maxDom = state.config?.kakao?.max_domestic || 3;
+      const maxOv = state.config?.kakao?.max_per_overseas_region || 2;
+      state.articles.forEach((a) => {
+        if (a.scope === "해외" && ovCounts[a.region] !== undefined) {
+          if (ovCounts[a.region] < maxOv) {
+            next.add(a.id);
+            ovCounts[a.region] += 1;
+          }
+        } else if (dom < maxDom) {
+          next.add(a.id);
+          dom += 1;
+        }
+      });
+      state.selectedIds = next;
+      renderArticleList();
+      refreshKakaoPreview();
+    });
+
+    $("selectTabAllBtn").addEventListener("click", () => {
+      getVisibleArticles().forEach((a) => state.selectedIds.add(a.id));
+      renderArticleList();
+      refreshKakaoPreview();
+    });
+
+    $("clearSelectionBtn").addEventListener("click", () => {
+      state.selectedIds.clear();
+      renderArticleList();
+      refreshKakaoPreview();
+    });
+
+    loadInitialConfig();
+  </script>
+</body>
+</html>

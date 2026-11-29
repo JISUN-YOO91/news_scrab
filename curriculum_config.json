@@ -1,0 +1,165 @@
+{
+  "active_profile": "중2_사회",
+  "week_start_date": "2026-11-23",
+  "week_override": null,
+  "schedule_time": "08:00",
+  "press_filter": [
+    "한겨레",
+    "JTBC",
+    "중앙일보",
+    "경향신문"
+  ],
+  "custom_keywords": [],
+  "custom_keyword_mode": "append",
+  "target_per_keyword": 8,
+  "min_per_overseas_region": 2,
+  "kakao": {
+    "enabled": true,
+    "mode": "friends",
+    "max_domestic": 3,
+    "max_per_overseas_region": 2
+  },
+  "profiles": {
+    "중2_사회": {
+      "description": "중학교 2학년 사회 (정치·법·경제·사회문화·국제사회 16주 커리큘럼)",
+      "weeks": [
+        {
+          "week": 1,
+          "title": "인권과 기본권",
+          "keywords": ["인권", "기본권", "차별", "청소년 인권"],
+          "global_theme": "인권"
+        },
+        {
+          "week": 2,
+          "title": "헌법과 법치주의",
+          "keywords": ["헌법", "헌법재판소", "법치주의", "기본권"],
+          "global_theme": "헌법"
+        },
+        {
+          "week": 3,
+          "title": "국회와 입법 과정",
+          "keywords": ["국회", "법안", "입법", "국정감사"],
+          "global_theme": "의회"
+        },
+        {
+          "week": 4,
+          "title": "행정부와 정부 정책",
+          "keywords": ["행정부", "정부 정책", "국무회의", "공공정책"],
+          "global_theme": "정부"
+        },
+        {
+          "week": 5,
+          "title": "법원과 사법 제도",
+          "keywords": ["법원", "대법원", "재판", "국민참여재판"],
+          "global_theme": "재판"
+        },
+        {
+          "week": 6,
+          "title": "선거와 정당·지방자치",
+          "keywords": ["선거", "정당", "지방자치", "여론"],
+          "global_theme": "선거"
+        },
+        {
+          "week": 7,
+          "title": "시장경제와 수요·공급",
+          "keywords": ["시장경제", "물가", "수요", "공급"],
+          "global_theme": "물가"
+        },
+        {
+          "week": 8,
+          "title": "기업과 공정경쟁·소비자 보호",
+          "keywords": ["공정거래", "독과점", "소비자 보호", "기업"],
+          "global_theme": "기업"
+        },
+        {
+          "week": 9,
+          "title": "국민경제와 경제성장(GDP)",
+          "keywords": ["경제성장률", "GDP", "경기", "내수"],
+          "global_theme": "경제성장"
+        },
+        {
+          "week": 10,
+          "title": "인플레이션과 고용·실업",
+          "keywords": ["인플레이션", "실업률", "고용", "최저임금"],
+          "global_theme": "고용"
+        },
+        {
+          "week": 11,
+          "title": "금융생활과 기준금리",
+          "keywords": ["한국은행", "기준금리", "금융", "가계부채"],
+          "global_theme": "금리"
+        },
+        {
+          "week": 12,
+          "title": "국제무역과 관세·환율",
+          "keywords": ["무역", "수출", "관세", "환율"],
+          "global_theme": "무역"
+        },
+        {
+          "week": 13,
+          "title": "국제사회와 외교·국제기구",
+          "keywords": ["외교", "정상회담", "유엔", "국제기구"],
+          "global_theme": "외교"
+        },
+        {
+          "week": 14,
+          "title": "문화 다양성과 다문화 사회",
+          "keywords": ["다문화", "문화 다양성", "이주민", "세계화"],
+          "global_theme": "문화"
+        },
+        {
+          "week": 15,
+          "title": "사회 불평등과 복지제도",
+          "keywords": ["복지", "양극화", "저출산", "고령화"],
+          "global_theme": "복지"
+        },
+        {
+          "week": 16,
+          "title": "기후위기와 지속가능발전",
+          "keywords": ["기후위기", "탄소중립", "재생에너지", "환경"],
+          "global_theme": "기후"
+        }
+      ]
+    },
+    "중3_사회": {
+      "description": "중학교 3학년 사회·역사·지리 (다음 학년 전환용 템플릿)",
+      "weeks": [
+        {
+          "week": 1,
+          "title": "민주주의 발전과 시민참여",
+          "keywords": ["민주주의", "시민사회", "인권", "참여"],
+          "global_theme": "민주주의"
+        },
+        {
+          "week": 2,
+          "title": "세계경제와 공급망",
+          "keywords": ["공급망", "반도체", "무역", "세계경제"],
+          "global_theme": "경제"
+        },
+        {
+          "week": 3,
+          "title": "인구 변화와 도시 문제",
+          "keywords": ["인구", "저출산", "도시재생", "주거"],
+          "global_theme": "인구"
+        },
+        {
+          "week": 4,
+          "title": "국제 분쟁과 평화",
+          "keywords": ["안보", "국제분쟁", "평화", "외교"],
+          "global_theme": "안보"
+        }
+      ]
+    },
+    "사용자_맞춤": {
+      "description": "원하는 주제로 자유롭게 수정해서 사용하는 맞춤 프로필",
+      "weeks": [
+        {
+          "week": 1,
+          "title": "맞춤 주제 1주차",
+          "keywords": ["인공지능", "경제", "환경"],
+          "global_theme": "경제"
+        }
+      ]
+    }
+  }
+}

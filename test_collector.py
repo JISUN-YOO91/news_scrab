@@ -1,0 +1,396 @@
+"""네이버 뉴스 일일 자동 수집기 종합 단위 테스트."""
+
+from __future__ import annotations
+
+import csv
+from datetime import date
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import MagicMock
+
+from openpyxl import load_workbook
+
+from classifier import DOMESTIC_SCOPE, OVERSEAS_SCOPE, classify_category, classify_region
+from curriculum import DEFAULT_CONFIG_PATH, get_active_week_plan, load_config
+from kakao_notifier import (
+    KAKAO_FRIENDS_SEND_URL,
+    KAKAO_FRIENDS_URL,
+    MAX_TEXT_LENGTH,
+    KakaoFriend,
+    KakaoNotifier,
+    build_kakao_messages,
+    format_article_card,
+)
+from naver_news_client import (
+    API_URL,
+    NaverNewsAPIError,
+    NaverNewsClient,
+    NewsArticle,
+    clean_html_text,
+    format_pub_date,
+)
+from press_filter import detect_press, resolve_press_names
+from storage import NewsStorage, parse_output_formats
+from summarizer import extractive_one_sentence_summary
+from web_app import filter_articles_by_date
+
+
+class TestPressAndClassifier(unittest.TestCase):
+    def test_resolve_press_aliases(self) -> None:
+        resolved = resolve_press_names(["한겨레", "제이티비씨", "중앙", "경향신문"])
+        self.assertEqual([p.name for p in resolved], ["한겨레", "JTBC", "중앙일보", "경향신문"])
+
+    def test_detect_press_by_oid_and_domain(self) -> None:
+        self.assertEqual(
+            detect_press("https://www.hani.co.kr/arti/123", "https://n.news.naver.com/mnews/article/028/0001"),
+            "한겨레",
+        )
+        self.assertEqual(
+            detect_press("https://news.jtbc.co.kr/article/NB1", "https://n.news.naver.com/mnews/article/437/0002"),
+            "JTBC",
+        )
+        self.assertEqual(
+            detect_press("https://www.joongang.co.kr/article/254", ""),
+            "중앙일보",
+        )
+        self.assertEqual(
+            detect_press("https://www.khan.co.kr/article/999", ""),
+            "경향신문",
+        )
+
+    def test_classify_domestic_and_five_overseas_regions(self) -> None:
+        self.assertEqual(classify_region("국회 인권법 개정안 본회의 통과", "국내 청소년 인권 보호 강화"), (DOMESTIC_SCOPE, DOMESTIC_SCOPE))
+        self.assertEqual(classify_region("미국 연준 기준금리 동결 시사", "워싱턴 금융시장 반응"), (OVERSEAS_SCOPE, "북미"))
+        self.assertEqual(classify_region("일본 도쿄 증시 급등…중국 경기 부양 기대", "엔화 약세 지속"), (OVERSEAS_SCOPE, "동북아"))
+        self.assertEqual(classify_region("이스라엘·이란 긴장 고조", "중동 가자지구 휴전 협상 난항"), (OVERSEAS_SCOPE, "중동"))
+        self.assertEqual(classify_region("EU, 탄소국경조정제도 시행 확대", "독일·프랑스 산업계 대응"), (OVERSEAS_SCOPE, "유럽"))
+        self.assertEqual(classify_region("베트남·인도네시아 등 아세안 공급망 재편", "동남아 투자 확대"), (OVERSEAS_SCOPE, "동남아"))
+        # 국내 사건에 외국인/해외노선이 언급된 경우 국내로 유지되는지 검증
+        self.assertEqual(
+            classify_region("‘통합 LCC’ 본사 유치 부산시, 미주·유럽 장거리 노선 기대", "부산시와 항공업계", link="https://n.news.naver.com/mnews/article/032/1?sid=102"),
+            (DOMESTIC_SCOPE, DOMESTIC_SCOPE),
+        )
+        # 네이버 세계 섹션(sid=104)은 해외로 정확히 분류
+        self.assertEqual(
+            classify_region("이란 인권단체 성명 발표", "노르웨이 소재 단체 발표", link="https://n.news.naver.com/mnews/article/025/2?sid=104"),
+            (OVERSEAS_SCOPE, "중동"),
+        )
+        # 분야 분류 검증
+        self.assertEqual(
+            classify_category("국회 법안 본회의 통과", "여야 합의", link="https://n.news.naver.com/mnews/article/032/1?sid=100"),
+            "정치",
+        )
+        self.assertEqual(
+            classify_category("이란 인권단체 성명", "인권 침해 비판", link="https://n.news.naver.com/mnews/article/025/2?sid=104"),
+            "국제·인권",
+        )
+
+
+class TestCurriculum(unittest.TestCase):
+    def test_weekly_rotation_and_custom_keywords(self) -> None:
+        config = load_config(DEFAULT_CONFIG_PATH)
+
+        week1 = get_active_week_plan(config, today=date(2026, 11, 25))
+        week2 = get_active_week_plan(config, today=date(2026, 12, 2))
+        self.assertEqual(week1.profile_name, "중2_사회")
+        self.assertEqual(week1.week_number, 1)
+        self.assertEqual(week2.week_number, 2)
+        self.assertNotEqual(week1.topic_title, week2.topic_title)
+
+        # 학년 변경 (중3_사회) 테스트
+        grade3 = get_active_week_plan(config, profile_override="중3_사회", week_override=1)
+        self.assertEqual(grade3.profile_name, "중3_사회")
+        self.assertEqual(grade3.week_number, 1)
+
+        # 사용자 키워드 추가(append) / 대체(replace) 테스트
+        appended = get_active_week_plan(
+            config,
+            today=date(2026, 11, 25),
+            cli_keywords=["기후변화", "인권"],
+            cli_keyword_mode="append",
+        )
+        self.assertIn("기후변화", appended.effective_keywords)
+        self.assertIn("기본권", appended.effective_keywords)
+
+        replaced = get_active_week_plan(
+            config,
+            today=date(2026, 11, 25),
+            cli_keywords=["AI교육", "지방소멸"],
+            cli_keyword_mode="replace",
+        )
+        self.assertEqual(replaced.effective_keywords, ["AI교육", "지방소멸"])
+
+
+class TestNaverNewsClient(unittest.TestCase):
+    def test_clean_html_text_and_pub_date(self) -> None:
+        raw = "<b>인공지능</b> &amp; &quot;반도체&quot;   신기술 &lt;속보&gt;"
+        self.assertEqual(clean_html_text(raw), '인공지능 & "반도체" 신기술 <속보>')
+        self.assertEqual(format_pub_date("Sun, 29 Nov 2026 21:30:00 +0900"), "2026-11-29 21:30:00")
+
+    def test_search_news_by_press_filters_strictly(self) -> None:
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = {
+            "items": [
+                {
+                    "title": "<b>인권</b> 위원회 권고 발표",
+                    "originallink": "https://www.hani.co.kr/arti/society/1.html",
+                    "link": "https://n.news.naver.com/mnews/article/028/000001",
+                    "description": "국내 인권 정책 관련 기사입니다.",
+                    "pubDate": "Sun, 29 Nov 2026 20:00:00 +0900",
+                },
+                {
+                    "title": "기타 언론사 기사",
+                    "originallink": "https://www.unknownpress.co.kr/1",
+                    "link": "https://www.unknownpress.co.kr/1",
+                    "description": "제외되어야 하는 언론사입니다.",
+                    "pubDate": "Sun, 29 Nov 2026 20:01:00 +0900",
+                },
+            ]
+        }
+
+        mock_session = MagicMock()
+        mock_session.get.return_value = mock_response
+
+        client = NaverNewsClient("test-id", "test-secret", session=mock_session)
+        allowed = resolve_press_names(["한겨레", "JTBC", "중앙일보", "경향신문"])
+        articles = client.search_news_by_press("인권", allowed_press=allowed, target_count=1, topic="중2_사회 1주차")
+
+        self.assertEqual(len(articles), 1)
+        self.assertEqual(articles[0].press, "한겨레")
+        self.assertEqual(articles[0].scope, DOMESTIC_SCOPE)
+        self.assertEqual(articles[0].topic, "중2_사회 1주차")
+        self.assertEqual(mock_session.get.call_args.args[0], API_URL)
+
+    def test_search_news_http_error(self) -> None:
+        mock_response = MagicMock()
+        mock_response.status_code = 401
+        mock_response.text = '{"error":"unauthorized"}'
+
+        mock_session = MagicMock()
+        mock_session.get.return_value = mock_response
+
+        client = NaverNewsClient("bad-id", "bad-secret", session=mock_session)
+        with self.assertRaises(NaverNewsAPIError):
+            client.search_news("AI")
+
+
+class TestStorageAndKakao(unittest.TestCase):
+    def test_storage_and_kakao_messages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            storage = NewsStorage(output_dir=tmpdir)
+            sample_articles = [
+                NewsArticle(
+                    collected_at="2026-11-29 22:00:00",
+                    topic="중2_사회 1주차: 인권과 기본권",
+                    scope=DOMESTIC_SCOPE,
+                    region=DOMESTIC_SCOPE,
+                    press="한겨레",
+                    keyword="인권",
+                    title="청소년 인권 조례 개정 논의 본격화",
+                    description="서울시와 교육청이 학생 인권 보호 방안을 두고 협의를 이어가고 있습니다.",
+                    pub_date="2026-11-29 21:00:00",
+                    originallink="https://www.hani.co.kr/arti/1",
+                    link="https://n.news.naver.com/mnews/article/028/000010",
+                ),
+                NewsArticle(
+                    collected_at="2026-11-29 22:00:00",
+                    topic="중2_사회 1주차: 인권과 기본권",
+                    scope=OVERSEAS_SCOPE,
+                    region="북미",
+                    press="중앙일보",
+                    keyword="해외:북미(미국 인권)",
+                    title="미국 의회, 디지털 개인정보 보호 법안 상정",
+                    description="워싱턴 상원에서 플랫폼 기업의 데이터 수집 규제를 강화하는 법안을 논의했습니다.",
+                    pub_date="2026-11-29 20:30:00",
+                    originallink="https://www.joongang.co.kr/article/2",
+                    link="https://n.news.naver.com/mnews/article/025/000020",
+                ),
+            ]
+
+            new_items, dupes = storage.deduplicate(sample_articles)
+            self.assertEqual(len(new_items), 2)
+            self.assertEqual(dupes, 0)
+
+            saved = storage.save(
+                new_items,
+                formats=parse_output_formats("all"),
+                date_str="2026-11-29",
+                topic_label="중2_사회 1주차: 인권과 기본권",
+                press_names=["한겨레", "JTBC", "중앙일보", "경향신문"],
+            )
+            # csv, json, xlsx, digest txt = 4개 파일
+            self.assertEqual(len(saved), 4)
+
+            csv_path = Path(tmpdir) / "news_2026-11-29.csv"
+            with csv_path.open("r", encoding="utf-8-sig", newline="") as fp:
+                rows = list(csv.DictReader(fp))
+            self.assertEqual(rows[0]["press"], "한겨레")
+            self.assertEqual(rows[1]["region"], "북미")
+
+            xlsx_path = Path(tmpdir) / "news_2026-11-29.xlsx"
+            wb = load_workbook(xlsx_path)
+            self.assertEqual(wb.active.max_row, 3)
+
+            digest_path = Path(tmpdir) / "digest_2026-11-29.txt"
+            digest_text = digest_path.read_text(encoding="utf-8")
+            self.assertIn("▶ 북미 (1건)", digest_text)
+            self.assertIn("[한겨레|", digest_text)
+
+            # 카카오톡 메시지 길이(<=200자) 및 구성 검증
+            messages = build_kakao_messages(
+                new_items,
+                topic_label="중2_사회 1주차: 인권과 기본권",
+                press_names=["한겨레", "JTBC", "중앙일보", "경향신문"],
+                date_str="2026-11-29",
+            )
+            self.assertEqual(len(messages), 3)  # 헤더 1 + 국내 1 + 해외(북미) 1
+            for msg in messages:
+                self.assertLessEqual(len(msg.text), MAX_TEXT_LENGTH)
+            self.assertIn("https://n.news.naver.com/article/028/000010", messages[1].text)
+            self.assertNotIn("…", messages[1].text)
+
+    def test_kakao_token_auto_refresh_on_401(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            token_path = Path(tmpdir) / ".kakao_tokens.json"
+            token_path.write_text(
+                json.dumps({"access_token": "expired", "refresh_token": "refresh-1"}),
+                encoding="utf-8",
+            )
+
+            resp_401 = MagicMock(status_code=401, text="expired token")
+            resp_refresh = MagicMock(status_code=200)
+            resp_refresh.json.return_value = {
+                "access_token": "fresh-access",
+                "refresh_token": "refresh-2",
+            }
+            resp_200 = MagicMock(status_code=200, text='{"result_code":0}')
+
+            mock_session = MagicMock()
+            mock_session.post.side_effect = [resp_401, resp_refresh, resp_200]
+
+            notifier = KakaoNotifier(
+                rest_api_key="kakao-key",
+                token_path=token_path,
+                session=mock_session,
+            )
+            card = format_article_card(
+                NewsArticle(
+                    collected_at="2026-11-29 22:00:00",
+                    keyword="인권",
+                    title="테스트 기사 제목",
+                    description="테스트 기사 요약",
+                    pub_date="2026-11-29 21:00:00",
+                    originallink="https://www.hani.co.kr/1",
+                    link="https://n.news.naver.com/mnews/article/028/1",
+                    press="한겨레",
+                ),
+                tag="국내",
+            )
+            notifier.send_single(card)
+
+            saved_tokens = json.loads(token_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved_tokens["access_token"], "fresh-access")
+            self.assertEqual(saved_tokens["refresh_token"], "refresh-2")
+
+    def test_kakao_get_friends_and_send_to_friends(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            token_path = Path(tmpdir) / ".kakao_tokens.json"
+            token_path.write_text(
+                json.dumps({"access_token": "valid-access", "refresh_token": "r1"}),
+                encoding="utf-8",
+            )
+
+            friends_resp = MagicMock(status_code=200)
+            friends_resp.json.return_value = {
+                "elements": [
+                    {"uuid": "uuid-1", "profile_nickname": "아들", "allowed_msg": True},
+                    {"uuid": "uuid-2", "profile_nickname": "가족", "allowed_msg": True},
+                ]
+            }
+            send_resp = MagicMock(status_code=200, text='{"successful_receiver_uuids":["uuid-1"]}')
+
+            mock_session = MagicMock()
+            mock_session.get.return_value = friends_resp
+            mock_session.post.return_value = send_resp
+
+            notifier = KakaoNotifier(
+                rest_api_key="kakao-key",
+                token_path=token_path,
+                session=mock_session,
+            )
+            friends = notifier.get_friends()
+            self.assertEqual(len(friends), 2)
+            self.assertEqual(friends[0].nickname, "아들")
+            self.assertEqual(mock_session.get.call_args.args[0], KAKAO_FRIENDS_URL)
+
+            notifier.save_selected_friends([KakaoFriend(uuid="uuid-1", nickname="아들")])
+            card = format_article_card(
+                NewsArticle(
+                    collected_at="2026-11-29 22:00:00",
+                    keyword="인권",
+                    title="친구에게 보내기 테스트",
+                    description="테스트 요약 내용입니다.",
+                    pub_date="2026-11-29 21:00:00",
+                    originallink="https://www.hani.co.kr/1",
+                    link="https://n.news.naver.com/mnews/article/028/1",
+                    press="한겨레",
+                ),
+                tag="국내",
+            )
+            sent = notifier.send_digest([card], mode="friends", delay_seconds=0)
+            self.assertEqual(sent, 1)
+            self.assertEqual(mock_session.post.call_args.args[0], KAKAO_FRIENDS_SEND_URL)
+            posted_data = mock_session.post.call_args.kwargs["data"]
+            self.assertEqual(json.loads(posted_data["receiver_uuids"]), ["uuid-1"])
+
+
+class TestWebHelpers(unittest.TestCase):
+    def test_filter_articles_by_date(self) -> None:
+        articles = [
+            NewsArticle("2026-11-29 22:00:00", "인권", "기사1", "", "2026-11-29 10:00:00", "https://a/1", "https://b/1"),
+            NewsArticle("2026-11-29 22:00:00", "인권", "기사2", "", "2026-11-26 10:00:00", "https://a/2", "https://b/2"),
+            NewsArticle("2026-11-29 22:00:00", "인권", "기사3", "", "2026-11-20 10:00:00", "https://a/3", "https://b/3"),
+        ]
+        filtered = filter_articles_by_date(articles, "2026-11-25", "2026-11-29")
+        self.assertEqual([a.title for a in filtered], ["기사1", "기사2"])
+
+    def test_extractive_full_article_summary(self) -> None:
+        title = "국회, 청소년 인권 보호법 개정안 본회의 통과"
+        body = (
+            "오늘 오전 여의도 국회의사당 주변에는 비가 내렸다.\n"
+            "국회는 본회의를 열어 학교 내 차별 금지와 학생 기본권 보장을 강화하는 청소년 인권 보호법 개정안을 통과시켰다.\n"
+            "이번 법안은 내년부터 전국 중·고등학교에 순차적으로 적용될 예정이다."
+        )
+        summary = extractive_one_sentence_summary(title=title, body=body, max_chars=62)
+        self.assertTrue(len(summary) <= 62)
+        self.assertNotIn("비가 내렸다", summary)
+        self.assertNotIn("...", summary)
+
+    def test_kakao_env_fallback_receivers(self) -> None:
+        import os
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            missing_token_path = Path(tmpdir) / "nonexistent_tokens.json"
+            with patch.dict(
+                os.environ,
+                {
+                    "KAKAO_RECEIVER_UUIDS": "env-uuid-1,env-uuid-2",
+                    "KAKAO_RECEIVER_NAMES": "김현비,팀원2",
+                },
+            ):
+                notifier = KakaoNotifier(
+                    rest_api_key="key",
+                    refresh_token="ref",
+                    token_path=missing_token_path,
+                )
+                self.assertTrue(notifier.is_configured)
+                self.assertEqual(notifier.receiver_uuids, ["env-uuid-1", "env-uuid-2"])
+                self.assertEqual(notifier.receiver_names, ["김현비", "팀원2"])
+
+
+if __name__ == "__main__":
+    unittest.main()
