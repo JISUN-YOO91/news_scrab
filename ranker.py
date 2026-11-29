@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime, timedelta, timezone
+import math
 import re
 from typing import Iterable
 
@@ -12,6 +13,71 @@ from naver_news_client import NewsArticle
 
 KST = timezone(timedelta(hours=9))
 _TOKEN_RE = re.compile(r"[가-힣]{2,}|[A-Za-z0-9]{2,}")
+_COMMON_NEWS_STOPWORDS: set[str] = {
+    "있다",
+    "있는",
+    "했다",
+    "하는",
+    "한다",
+    "된다",
+    "됐다",
+    "위한",
+    "대한",
+    "통해",
+    "대해",
+    "관련",
+    "따르면",
+    "밝혔다",
+    "말했다",
+    "전했다",
+    "것으로",
+    "이번",
+    "지난",
+    "오늘",
+    "이날",
+    "오전",
+    "오후",
+    "기자",
+    "뉴스",
+    "보도",
+    "사진",
+    "한국",
+    "국내",
+    "해외",
+    "정부",
+    "국회",
+    "미국",
+    "중국",
+    "일본",
+    "유럽",
+    "인권",
+    "기본권",
+    "차별",
+    "경제",
+    "사회",
+    "정치",
+    "문제",
+    "논란",
+    "발표",
+    "추진",
+    "계획",
+    "예정",
+    "상황",
+    "가운데",
+    "이상",
+    "이하",
+    "에서",
+    "으로",
+    "까지",
+    "부터",
+    "라며",
+    "라고",
+    "했다며",
+    "한겨레",
+    "중앙일보",
+    "경향신문",
+    "jtbc",
+}
 _LOW_VALUE_MARKERS: tuple[str, ...] = (
     "[만평]",
     "[포토]",
@@ -78,19 +144,94 @@ def filter_articles_by_hours(
     return result
 
 
+def resolve_auto_collection_hours(
+    now: datetime | None = None,
+    default_hours: int = 24,
+) -> tuple[int, str]:
+    """요일별 자동 수집 기간(시간)을 계산한다.
+
+    - 월요일(weekday == 0): 직전 금요일 00:00 ~ 월요일 현재 시각 (금·토·일·월 오전 주말 통합 수집)
+    - 화~일요일: 최근 default_hours시간 (기본 24시간)
+    """
+    current = (now or datetime.now(KST)).astimezone(KST)
+    if current.weekday() == 0:
+        friday_start = (current - timedelta(days=3)).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+        hours = max(72, math.ceil((current - friday_start).total_seconds() / 3600.0))
+        return hours, f"월요일 주말 통합(금·토·일·월 오전, 최근 {hours}시간)"
+    return default_hours, f"최근 {default_hours}시간"
+
+
 def normalize_title_tokens(title: str) -> set[str]:
     return {w.lower() for w in _TOKEN_RE.findall(title or "")}
 
 
-def titles_are_similar(title_a: str, title_b: str, threshold: float = 0.55) -> bool:
-    """두 기사 제목이 같은 사건을 다루는 유사 기사인지 자카드 유사도로 판별한다."""
-    tokens_a = normalize_title_tokens(title_a)
-    tokens_b = normalize_title_tokens(title_b)
+def _extract_content_tokens(text: str) -> set[str]:
+    return {
+        w.lower()
+        for w in _TOKEN_RE.findall(text or "")
+        if w.lower() not in _COMMON_NEWS_STOPWORDS and len(w) >= 2
+    }
+
+
+def titles_are_similar(title_a: str, title_b: str, threshold: float = 0.45) -> bool:
+    """두 기사 제목이 같은 사건을 다루는 유사 기사인지 판별한다."""
+    tokens_a = _extract_content_tokens(title_a) or normalize_title_tokens(title_a)
+    tokens_b = _extract_content_tokens(title_b) or normalize_title_tokens(title_b)
     if not tokens_a or not tokens_b:
         return False
     inter = len(tokens_a & tokens_b)
     union = len(tokens_a | tokens_b)
-    return (inter / union) >= threshold
+    min_len = min(len(tokens_a), len(tokens_b))
+    jaccard = inter / union
+    overlap = inter / min_len
+    return jaccard >= threshold or (inter >= 3 and overlap >= 0.55)
+
+
+def texts_describe_same_story(
+    title_a: str,
+    body_a: str,
+    title_b: str,
+    body_b: str,
+) -> bool:
+    """제목 + 요약/본문 전체를 비교해 언론사가 달라도 동일한 사건·내용인지 판별한다."""
+    if titles_are_similar(title_a, title_b, threshold=0.40):
+        return True
+
+    tok_a = _extract_content_tokens(f"{title_a} {body_a}")
+    tok_b = _extract_content_tokens(f"{title_b} {body_b}")
+    if len(tok_a) < 3 or len(tok_b) < 3:
+        return False
+
+    shared = tok_a & tok_b
+    inter = len(shared)
+    union = len(tok_a | tok_b)
+    min_len = min(len(tok_a), len(tok_b))
+    jaccard = inter / union
+    overlap = inter / min_len
+
+    # 요약·본문 핵심 명사가 다수 겹치면 같은 사건 기사로 판단
+    if jaccard >= 0.28 or (inter >= 5 and overlap >= 0.42):
+        return True
+
+    # 제목 핵심어 중 2개 이상이 상대 기사의 제목+요약에도 그대로 등장하고 전체 공유어가 4개 이상이면 동일 이슈
+    title_tok_a = _extract_content_tokens(title_a)
+    title_tok_b = _extract_content_tokens(title_b)
+    cross_hits = len((title_tok_a & tok_b) | (title_tok_b & tok_a))
+    if cross_hits >= 3 and inter >= 4:
+        return True
+
+    return False
+
+
+def articles_are_same_story(art_a: NewsArticle, art_b: NewsArticle) -> bool:
+    """두 NewsArticle이 동일한 사건·내용을 다루고 있는지 확인한다."""
+    if art_a.unique_key and art_a.unique_key == art_b.unique_key:
+        return True
+    body_a = f"{art_a.summary} {art_a.description}"
+    body_b = f"{art_b.summary} {art_b.description}"
+    return texts_describe_same_story(art_a.title, body_a, art_b.title, body_b)
 
 
 def score_article(
@@ -178,13 +319,13 @@ def select_top_diverse_articles(
     max_domestic: int = 3,
     max_per_overseas: int = 2,
 ) -> list[NewsArticle]:
-    """랭킹 상위 기사 중 유사 제목 중복을 피해 국내/해외 권역별 대표 기사를 선별한다."""
+    """랭킹 상위 기사 중 동일 사건·내용 중복을 철저히 피해 국내/해외 권역별 대표 기사를 선별한다."""
     selected: list[NewsArticle] = []
     domestic_count = 0
     overseas_counts: dict[str, int] = {r: 0 for r in OVERSEAS_REGIONS}
 
     for art in ranked_articles:
-        if any(titles_are_similar(art.title, picked.title) for picked in selected):
+        if any(articles_are_same_story(art, picked) for picked in selected):
             continue
 
         if art.scope == OVERSEAS_SCOPE and art.region in overseas_counts:

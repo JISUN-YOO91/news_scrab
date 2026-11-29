@@ -18,32 +18,39 @@ KST = timezone(timedelta(hours=9))
 VALID_FORMATS = {"csv", "json", "xlsx"}
 FIELDNAMES = [
     "collected_at",
+    "sent_to_kakao",
     "topic",
     "scope",
     "region",
     "category",
     "press",
     "keyword",
-    "title",
-    "description",
     "pub_date",
+    "title",
+    "summary",
+    "description",
+    "content",
     "originallink",
     "link",
 ]
 EXCEL_HEADERS = [
     ("수집 시각", 20),
+    ("카톡 발송", 10),
     ("주간 주제", 28),
     ("국내/해외", 12),
     ("권역", 12),
     ("분야", 14),
     ("언론사", 14),
     ("키워드", 18),
-    ("제목", 48),
-    ("요약", 64),
     ("발행 시각", 20),
+    ("제목", 48),
+    ("핵심 한문장 요약", 54),
+    ("네이버 요약", 56),
+    ("원문 본문", 70),
     ("원문 링크", 42),
     ("네이버 링크", 42),
 ]
+DEFAULT_ARCHIVE_DIR = Path(__file__).resolve().parent / "archive"
 
 
 def parse_output_formats(raw_formats: str) -> list[str]:
@@ -245,15 +252,18 @@ class NewsStorage:
             ws.append(
                 [
                     article.collected_at,
+                    "Y" if article.sent_to_kakao else "N",
                     article.topic,
                     article.scope,
                     article.region,
                     article.category,
                     article.press,
                     article.keyword,
-                    article.title,
-                    article.description,
                     article.pub_date,
+                    article.title,
+                    article.summary,
+                    article.description,
+                    article.content,
                     article.originallink,
                     article.link,
                 ]
@@ -290,8 +300,11 @@ class NewsStorage:
         if not domestic:
             lines.append("- 수집된 국내 기사가 없습니다.")
         for idx, art in enumerate(domestic, start=1):
-            lines.append(f"{idx}. [{art.press}|{art.category}] {art.title}")
-            lines.append(f"   요약: {art.description}")
+            sent_tag = "[카톡발송]" if art.sent_to_kakao else ""
+            lines.append(f"{idx}. {sent_tag}[{art.press}|{art.category}] {art.title}")
+            if art.summary:
+                lines.append(f"   핵심요약: {art.summary}")
+            lines.append(f"   내용: {art.description}")
             lines.append(f"   URL: {art.display_url}")
             lines.append(f"   발행: {art.pub_date} | 키워드: {art.keyword}")
         lines.append("")
@@ -304,10 +317,82 @@ class NewsStorage:
                 lines.append("  - 수집된 기사가 없습니다.")
                 continue
             for idx, art in enumerate(region_items, start=1):
-                lines.append(f"  {idx}. [{art.press}|{art.category}] {art.title}")
-                lines.append(f"     요약: {art.description}")
+                sent_tag = "[카톡발송]" if art.sent_to_kakao else ""
+                lines.append(f"  {idx}. {sent_tag}[{art.press}|{art.category}] {art.title}")
+                if art.summary:
+                    lines.append(f"     핵심요약: {art.summary}")
+                lines.append(f"     내용: {art.description}")
                 lines.append(f"     URL: {art.display_url}")
                 lines.append(f"     발행: {art.pub_date} | 키워드: {art.keyword}")
 
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return path
+
+
+def _article_to_archive_row(article: NewsArticle) -> dict[str, str]:
+    row = article.to_dict()
+    row["sent_to_kakao"] = "Y" if article.sent_to_kakao else "N"
+    return {field: str(row.get(field, "") or "") for field in FIELDNAMES}
+
+
+class NewsArchiveStore:
+    """기사 분석용 영구 누적 아카이브(archive/news_archive.csv & .jsonl)를 관리한다."""
+
+    def __init__(self, archive_dir: str | Path = DEFAULT_ARCHIVE_DIR) -> None:
+        self.archive_dir = Path(archive_dir)
+        self.archive_dir.mkdir(parents=True, exist_ok=True)
+        self.csv_path = self.archive_dir / "news_archive.csv"
+        self.jsonl_path = self.archive_dir / "news_archive.jsonl"
+
+    def _load_existing_rows(self) -> list[dict[str, str]]:
+        if not self.csv_path.exists():
+            return []
+        try:
+            with self.csv_path.open("r", encoding="utf-8-sig", newline="") as fp:
+                return list(csv.DictReader(fp))
+        except OSError:
+            return []
+
+    def upsert_articles(self, articles: Iterable[NewsArticle]) -> tuple[int, int]:
+        """수집·발송된 기사를 아카이브에 누적 저장한다 (기존 기사는 카톡 발송 여부·요약·본문 갱신).
+
+        반환: (신규 추가 건수, 누적 전체 건수)
+        """
+        existing_rows = self._load_existing_rows()
+        index_by_key: dict[str, int] = {}
+        for idx, row in enumerate(existing_rows):
+            key = (row.get("originallink") or row.get("link") or "").strip()
+            if key:
+                index_by_key[key] = idx
+
+        added = 0
+        for art in articles:
+            key = art.unique_key
+            new_row = _article_to_archive_row(art)
+            if key and key in index_by_key:
+                cur = existing_rows[index_by_key[key]]
+                if new_row["sent_to_kakao"] == "Y":
+                    cur["sent_to_kakao"] = "Y"
+                if new_row["summary"] and not cur.get("summary"):
+                    cur["summary"] = new_row["summary"]
+                if new_row["content"] and not cur.get("content"):
+                    cur["content"] = new_row["content"]
+                continue
+
+            existing_rows.append(new_row)
+            if key:
+                index_by_key[key] = len(existing_rows) - 1
+            added += 1
+
+        try:
+            with self.csv_path.open("w", encoding="utf-8-sig", newline="") as fp:
+                writer = csv.DictWriter(fp, fieldnames=FIELDNAMES, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(existing_rows)
+
+            jsonl_lines = [json.dumps(row, ensure_ascii=False) for row in existing_rows]
+            self.jsonl_path.write_text("\n".join(jsonl_lines) + ("\n" if jsonl_lines else ""), encoding="utf-8")
+        except OSError:
+            pass
+
+        return added, len(existing_rows)

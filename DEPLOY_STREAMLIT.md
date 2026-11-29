@@ -42,7 +42,7 @@
 
 ---
 
-## 4단계: GitHub Actions 매일 오전 8시 자동 발송 설정
+## 4단계: GitHub Actions 매일 오전 6시 30분 자동 발송 & 데이터 축적 설정
 
 1. GitHub 저장소 → **Settings → Secrets and variables → Actions → New repository secret**
 2. 2단계에서 확인한 아래 7개 Secret을 등록:
@@ -53,9 +53,12 @@
    - `KAKAO_REFRESH_TOKEN`
    - `KAKAO_RECEIVER_UUIDS`
    - `KAKAO_RECEIVER_NAMES`
-3. GitHub 저장소 상단 **Actions** 탭 → **Daily Naver News Briefing to KakaoTalk** → **Run workflow** 버튼으로 수동 1회 테스트!
-4. 이후부터는 PC가 꺼져 있어도 **매일 오전 08:00 (한국시간)**에 자동 실행됩니다.
-   - *(시각을 바꾸려면 `.github/workflows/daily_news.yml`의 `cron: "0 23 * * *"`을 수정하세요. 예: 오전 7시 = `"0 22 * * *"`, 오전 9시 = `"0 0 * * *"`)*
+3. **Settings → Actions → General → Workflow permissions**를 **Read and write permissions**로 설정 *(발송 이력 `sent_history.json`과 분석 데이터 `archive/news_archive.csv` 자동 커밋용)*
+4. GitHub 저장소 상단 **Actions** 탭 → **Daily Naver News Briefing to KakaoTalk** → **Run workflow** 버튼으로 수동 1회 테스트!
+5. 이후부터는 PC가 꺼져 있어도 **매일 오전 06:30 (한국시간)**에 자동 실행됩니다:
+   - **화~일요일**: 최근 24시간 기사 수집
+   - **월요일**: **금·토·일·월 오전** 주말 통합 기사 수집
+   - 수집된 모든 기사(제목·원문 본문·URL·핵심 한 문장 요약·분야·카톡 발송 여부)는 저장소의 **`archive/news_archive.csv`**와 **`archive/news_archive.jsonl`**에 매일 자동 누적됩니다.
 
 ---
 

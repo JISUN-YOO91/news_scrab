@@ -30,9 +30,14 @@ from kakao_notifier import (
 )
 from naver_news_client import NaverNewsAPIError, NaverNewsClient, NewsArticle
 from press_filter import DEFAULT_PRESS_NAMES, PRESS_CATALOG, resolve_press_names
-from ranker import filter_articles_by_hours, rank_articles, select_top_diverse_articles
+from ranker import (
+    filter_articles_by_hours,
+    rank_articles,
+    resolve_auto_collection_hours,
+    select_top_diverse_articles,
+)
 from sent_history import SentHistoryStore
-from storage import NewsStorage, group_articles_by_region, parse_output_formats
+from storage import NewsArchiveStore, NewsStorage, group_articles_by_region, parse_output_formats
 from summarizer import enrich_articles_with_summaries
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -300,6 +305,9 @@ def execute_search_pipeline(req: SearchRequest) -> dict[str, Any]:
     # 중요도·관심도 + 최신성 종합 랭킹 정렬
     deduped = rank_articles(deduped, sim_rank_keys=sim_rank_keys)
 
+    # 보낼 기사를 포함해 수집된 모든 기사의 원문 본문 + 핵심 한 문장 요약 생성
+    summary_method = enrich_articles_with_summaries(deduped)
+
     saved_files: list[str] = []
     if req.save_files and deduped:
         formats = parse_output_formats(os.getenv("OUTPUT_FORMAT", "csv,json,xlsx"))
@@ -310,13 +318,14 @@ def execute_search_pipeline(req: SearchRequest) -> dict[str, Any]:
             press_names=press_names,
         )
         saved_files = [p.name for p in saved_paths]
+        NewsArchiveStore().upsert_articles(deduped)
 
     domestic, overseas = group_articles_by_region(deduped)
     kakao_cfg = config.get("kakao", {})
     max_dom = int(kakao_cfg.get("max_domestic", 3))
     max_ov = int(kakao_cfg.get("max_per_overseas_region", 2))
 
-    # 이미 카카오톡으로 발송된 기사는 자동 추천 선택에서 제외
+    # 이미 카카오톡으로 발송된 기사는 자동 추천 선택에서 제외 (동일 사건/내용 겹침 방지 포함)
     sent_store = SentHistoryStore()
     unsent_ranked, _ = sent_store.filter_unsent(deduped)
     recommended_articles = select_top_diverse_articles(
@@ -327,7 +336,6 @@ def execute_search_pipeline(req: SearchRequest) -> dict[str, Any]:
     selected_keys = {a.unique_key for a in recommended_articles}
 
     selected_articles = [a for a in deduped if a.unique_key in selected_keys]
-    summary_method = enrich_articles_with_summaries(selected_articles)
     kakao_messages = build_kakao_messages(
         articles=selected_articles,
         topic_label=plan.topic_label,
@@ -399,6 +407,7 @@ class DailyWebScheduler:
             config = load_config(DEFAULT_CONFIG_PATH)
             today = datetime.now(KST).date()
             yesterday = today - timedelta(days=1)
+            auto_hours, _ = resolve_auto_collection_hours()
             result = execute_search_pipeline(
                 SearchRequest(
                     profile=config.get("active_profile"),
@@ -406,7 +415,7 @@ class DailyWebScheduler:
                     custom_keywords=config.get("custom_keywords", []),
                     keyword_mode=config.get("custom_keyword_mode", "append"),
                     press_list=config.get("press_filter", DEFAULT_PRESS_NAMES),
-                    hours=24,
+                    hours=auto_hours,
                     save_files=True,
                 )
             )
@@ -631,7 +640,10 @@ def kakao_send_api(req: KakaoSendRequest) -> dict[str, Any]:
 
     try:
         sent_count = notifier.send_digest(messages, mode=req.mode, dry_run=False)
+        for art in unsent_articles:
+            art.sent_to_kakao = True
         sent_store.record_sent(unsent_articles)
+        NewsArchiveStore().upsert_articles(unsent_articles)
     except (KakaoNotifierError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

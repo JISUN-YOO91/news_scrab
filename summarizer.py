@@ -62,8 +62,9 @@ _STOPWORDS: set[str] = {
     "JTBC",
 }
 
-# 프로세스 내 URL별 요약 캐시 (체크박스 토글 시 즉시 재사용)
-_SUMMARY_CACHE: dict[str, tuple[str, str]] = {}
+# 프로세스 내 URL별 요약 캐시: (summary, method, content)
+_SUMMARY_CACHE: dict[str, tuple[str, str, str]] = {}
+MAX_ARCHIVE_CONTENT_CHARS = 3000
 
 
 def fetch_article_content(url: str, timeout: int = 6) -> tuple[str, str]:
@@ -288,8 +289,8 @@ def extractive_one_sentence_summary(
     return _clean_sentence_end(best_sentence, max_chars)
 
 
-def summarize_article(article: NewsArticle, max_chars: int = 72) -> tuple[str, str]:
-    """기사 1건의 원문을 수집해 (핵심 한 문장 요약, 요약 방식 라벨)을 반환한다."""
+def summarize_article(article: NewsArticle, max_chars: int = 72) -> tuple[str, str, str]:
+    """기사 1건의 원문을 수집해 (핵심 한 문장 요약, 요약 방식 라벨, 원문 본문)을 반환한다."""
     cache_key = article.unique_key or article.display_url
     if cache_key and cache_key in _SUMMARY_CACHE:
         return _SUMMARY_CACHE[cache_key]
@@ -325,7 +326,8 @@ def summarize_article(article: NewsArticle, max_chars: int = 72) -> tuple[str, s
             max_chars=max_chars,
         )
 
-    result = (summary, method)
+    archived_body = body[:MAX_ARCHIVE_CONTENT_CHARS] if body else article.description
+    result = (summary, method, archived_body)
     if cache_key:
         _SUMMARY_CACHE[cache_key] = result
     return result
@@ -334,10 +336,10 @@ def summarize_article(article: NewsArticle, max_chars: int = 72) -> tuple[str, s
 def enrich_articles_with_summaries(
     articles: Iterable[NewsArticle],
     max_chars: int = 72,
-    max_workers: int = 6,
+    max_workers: int = 8,
 ) -> str:
-    """여러 기사의 원문 핵심 한 문장 요약을 병렬로 채워 넣고 사용된 요약 방식을 반환한다."""
-    targets = [a for a in articles if not a.summary]
+    """여러 기사의 원문 본문과 핵심 한 문장 요약을 병렬로 채워 넣고 사용된 요약 방식을 반환한다."""
+    targets = [a for a in articles if not a.summary or not a.content]
     if not targets:
         return "AI 요약" if (os.getenv("GEMINI_API_KEY") or os.getenv("OPENAI_API_KEY")) else "원문 핵심 요약"
 
@@ -345,8 +347,11 @@ def enrich_articles_with_summaries(
     with ThreadPoolExecutor(max_workers=min(max_workers, max(1, len(targets)))) as pool:
         results = list(pool.map(lambda art: summarize_article(art, max_chars=max_chars), targets))
 
-    for art, (summary, method) in zip(targets, results):
-        art.summary = summary
+    for art, (summary, method, content) in zip(targets, results):
+        if not art.summary:
+            art.summary = summary
+        if not art.content and content:
+            art.content = content
         if "AI" in method:
             method_used = method
 

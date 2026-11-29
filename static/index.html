@@ -729,6 +729,7 @@
           <label class="field-label">수집 기간 (기사 발행일 기준)</label>
           <div class="inline-row">
             <button type="button" class="preset-btn active" data-days="24h">최근 24시간</button>
+            <button type="button" class="preset-btn" data-days="weekend">주말 통합(금~월)</button>
             <button type="button" class="preset-btn" data-days="3">최근 3일</button>
             <button type="button" class="preset-btn" data-days="7">최근 7일</button>
             <button type="button" class="preset-btn" data-days="30">최근 30일</button>
@@ -902,6 +903,15 @@
         const yesterday = new Date();
         yesterday.setDate(today.getDate() - 1);
         $("dateFrom").value = formatDate(yesterday);
+        $("dateTo").value = formatDate(today);
+        return;
+      }
+      if (days === "weekend") {
+        state.activeHours = 84;
+        const today = new Date();
+        const friday = new Date();
+        friday.setDate(today.getDate() - 3);
+        $("dateFrom").value = formatDate(friday);
         $("dateTo").value = formatDate(today);
         return;
       }
@@ -1130,6 +1140,7 @@
                 <a class="article-title" href="${escapeHtml(art.display_url)}" target="_blank" rel="noopener noreferrer">
                   ${escapeHtml(art.title)}
                 </a>
+                ${art.summary ? `<p class="article-desc" style="color:#0f172a; font-weight:600;">▶ 핵심요약: ${escapeHtml(art.summary)}</p>` : ""}
                 <p class="article-desc">${escapeHtml(art.description)}</p>
                 <a class="article-url" href="${escapeHtml(art.display_url)}" target="_blank" rel="noopener noreferrer">
                   ${escapeHtml(art.display_url)}

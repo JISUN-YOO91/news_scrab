@@ -40,6 +40,8 @@ class NewsArticle:
     category: str = "사회"
     topic: str = ""
     summary: str = ""
+    content: str = ""
+    sent_to_kakao: bool = False
 
     @property
     def unique_key(self) -> str:

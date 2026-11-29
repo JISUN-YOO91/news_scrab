@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Iterable
 
 from naver_news_client import NewsArticle
-from ranker import titles_are_similar
+from ranker import texts_describe_same_story
 
 KST = timezone(timedelta(hours=9))
 DEFAULT_SENT_HISTORY_PATH = Path(__file__).resolve().parent / "sent_history.json"
@@ -63,16 +63,17 @@ class SentHistoryStore:
         return keys
 
     def is_already_sent(self, article: NewsArticle) -> bool:
-        """URL 일치 또는 높은 제목 유사도로 이미 보낸 기사인지 확인한다."""
+        """URL 일치 또는 제목+요약 내용 유사도로 이미 보낸 기사/동일 사건인지 확인한다."""
         sent_keys = self._sent_keys()
         for candidate in (article.unique_key, article.link, article.originallink):
             if candidate and candidate.strip() in sent_keys:
                 return True
 
-        # 최근 보낸 200건의 제목과 비교해 동일 기사/사실상 동일 재보도 차단
+        article_body = f"{article.summary} {article.description}"
         for entry in self.entries[-200:]:
             prev_title = str(entry.get("title", ""))
-            if prev_title and titles_are_similar(article.title, prev_title, threshold=0.72):
+            prev_body = f"{entry.get('summary', '')} {entry.get('description', '')}"
+            if prev_title and texts_describe_same_story(article.title, article_body, prev_title, prev_body):
                 return True
         return False
 
@@ -103,6 +104,9 @@ class SentHistoryStore:
                     "link": art.link,
                     "originallink": art.originallink,
                     "title": art.title,
+                    "summary": art.summary,
+                    "description": art.description[:200],
+                    "category": art.category,
                     "press": art.press,
                 }
             )

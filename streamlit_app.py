@@ -28,9 +28,14 @@ from kakao_notifier import (
 )
 from naver_news_client import NaverNewsAPIError, NaverNewsClient, NewsArticle
 from press_filter import DEFAULT_PRESS_NAMES, PRESS_CATALOG, resolve_press_names
-from ranker import filter_articles_by_hours, rank_articles, select_top_diverse_articles
+from ranker import (
+    filter_articles_by_hours,
+    rank_articles,
+    resolve_auto_collection_hours,
+    select_top_diverse_articles,
+)
 from sent_history import SentHistoryStore
-from storage import EXCEL_HEADERS, FIELDNAMES, NewsStorage, group_articles_by_region
+from storage import EXCEL_HEADERS, FIELDNAMES, NewsArchiveStore, NewsStorage, group_articles_by_region
 from summarizer import enrich_articles_with_summaries
 from web_app import filter_articles_by_date
 
@@ -116,15 +121,18 @@ def articles_to_xlsx_bytes(articles: list[NewsArticle]) -> bytes:
         ws.append(
             [
                 art.collected_at,
+                "Y" if art.sent_to_kakao else "N",
                 art.topic,
                 art.scope,
                 art.region,
                 art.category,
                 art.press,
                 art.keyword,
-                art.title,
-                art.description,
                 art.pub_date,
+                art.title,
+                art.summary,
+                art.description,
+                art.content,
                 art.originallink,
                 art.link,
             ]
@@ -216,11 +224,14 @@ def run_news_search(
     # 중요도·관심도 + 최신성 종합 랭킹 정렬
     deduped = rank_articles(deduped, sim_rank_keys=sim_rank_keys)
 
+    # 보낼 기사를 포함해 수집된 모든 기사의 원문 본문 + 핵심 한 문장 요약 생성
+    summary_method = enrich_articles_with_summaries(deduped)
+
     kakao_cfg = config.get("kakao", {})
     max_dom = int(kakao_cfg.get("max_domestic", 3))
     max_ov = int(kakao_cfg.get("max_per_overseas_region", 2))
 
-    # 이미 카카오톡으로 발송된 기사는 자동 추천에서 제외
+    # 이미 카카오톡으로 발송된 기사는 자동 추천에서 제외 (동일 사건/내용 겹침 방지 포함)
     sent_store = SentHistoryStore()
     already_sent_keys = {a.unique_key for a in deduped if sent_store.is_already_sent(a)}
     unsent_ranked, _ = sent_store.filter_unsent(deduped)
@@ -231,8 +242,8 @@ def run_news_search(
     )
     selected_keys = {a.unique_key for a in recommended}
 
-    selected_articles = [a for a in deduped if a.unique_key in selected_keys]
-    summary_method = enrich_articles_with_summaries(selected_articles)
+    # 분석용 누적 아카이브에도 저장
+    NewsArchiveStore().upsert_articles(deduped)
 
     return {
         "topic_label": plan.topic_label,
@@ -364,17 +375,32 @@ def main() -> None:
         )
 
         d1, d2, d3 = st.columns([1.2, 1.4, 2.4])
-        today = datetime.now(KST).date()
+        now_kst = datetime.now(KST)
+        today = now_kst.date()
+        is_monday = now_kst.weekday() == 0
+        period_options = [
+            "최근 24시간",
+            "주말 통합 (금·토·일·월)",
+            "최근 3일",
+            "최근 7일",
+            "최근 30일",
+            "전체",
+            "직접 날짜 지정",
+        ]
         with d1:
             period_preset = st.selectbox(
                 "수집 기간",
-                ["최근 24시간", "최근 3일", "최근 7일", "최근 30일", "전체", "직접 날짜 지정"],
-                index=0,
+                period_options,
+                index=1 if is_monday else 0,
             )
         hours_val: int | None = None
         with d2:
             if period_preset == "최근 24시간":
                 hours_val = 24
+                date_from_val, date_to_val = None, None
+            elif period_preset == "주말 통합 (금·토·일·월)":
+                auto_h, _ = resolve_auto_collection_hours(now_kst)
+                hours_val = auto_h if is_monday else 84
                 date_from_val, date_to_val = None, None
             elif period_preset == "최근 3일":
                 date_from_val, date_to_val = today - timedelta(days=2), today
@@ -392,11 +418,12 @@ def main() -> None:
                     date_from_val, date_to_val = today - timedelta(days=2), today
 
             if period_preset != "직접 날짜 지정":
-                range_text = (
-                    "현재 시각 기준 최근 24시간 이내"
-                    if hours_val == 24
-                    else (f"{date_from_val} ~ {date_to_val}" if date_from_val else "전체 기간")
-                )
+                if period_preset == "최근 24시간":
+                    range_text = "현재 시각 기준 최근 24시간 이내"
+                elif period_preset == "주말 통합 (금·토·일·월)":
+                    range_text = f"금·토·일·월 오전 포함 (최근 {hours_val}시간)"
+                else:
+                    range_text = f"{date_from_val} ~ {date_to_val}" if date_from_val else "전체 기간"
                 st.text_input("적용 수집 범위", value=range_text, disabled=True)
 
         with d3:
@@ -487,30 +514,39 @@ def main() -> None:
         for i, region in enumerate(OVERSEAS_REGIONS, start=2):
             m_cols[i].metric(region, len(overseas[region]))
 
-        # 파일 다운로드 버튼
-        dl1, dl2, dl3, _ = st.columns([1, 1, 1, 2])
+        # 파일 다운로드 버튼 (오늘 검색 결과 + 누적 분석용 아카이브)
+        archive_store = NewsArchiveStore()
+        dl1, dl2, dl3, dl4 = st.columns([1, 1, 1, 1.3])
         today_str = datetime.now(KST).strftime("%Y-%m-%d")
         dl1.download_button(
-            "⬇ CSV 저장",
+            "⬇ 오늘 CSV",
             data=articles_to_csv_bytes(articles),
             file_name=f"news_{today_str}.csv",
             mime="text/csv",
             use_container_width=True,
         )
         dl2.download_button(
-            "⬇ Excel 저장",
+            "⬇ 오늘 Excel",
             data=articles_to_xlsx_bytes(articles),
             file_name=f"news_{today_str}.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             use_container_width=True,
         )
         dl3.download_button(
-            "⬇ JSON 저장",
+            "⬇ 오늘 JSON",
             data=json.dumps([a.to_dict() for a in articles], ensure_ascii=False, indent=2).encode("utf-8"),
             file_name=f"news_{today_str}.json",
             mime="application/json",
             use_container_width=True,
         )
+        if archive_store.csv_path.exists():
+            dl4.download_button(
+                "📊 누적 아카이브 CSV",
+                data=archive_store.csv_path.read_bytes(),
+                file_name="news_archive.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
 
         region_filter = st.radio(
             "권역 필터",
@@ -582,7 +618,10 @@ def main() -> None:
                 with st.spinner(f"[{selected_mode_label}]로 카카오톡 전송 중..."):
                     try:
                         sent = notifier.send_digest(final_messages, mode=kakao_mode, dry_run=False)
+                        for art in unsent_to_send:
+                            art.sent_to_kakao = True
                         sent_store.record_sent(unsent_to_send)
+                        NewsArchiveStore().upsert_articles(unsent_to_send)
                         search_data.setdefault("already_sent_keys", set()).update(
                             a.unique_key for a in unsent_to_send
                         )

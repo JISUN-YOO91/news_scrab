@@ -32,9 +32,16 @@ from naver_news_client import (
     format_pub_date,
 )
 from press_filter import detect_press, resolve_press_names
-from ranker import KST, filter_articles_by_hours, rank_articles, select_top_diverse_articles
+from ranker import (
+    KST,
+    articles_are_same_story,
+    filter_articles_by_hours,
+    rank_articles,
+    resolve_auto_collection_hours,
+    select_top_diverse_articles,
+)
 from sent_history import SentHistoryStore
-from storage import NewsStorage, parse_output_formats
+from storage import NewsArchiveStore, NewsStorage, parse_output_formats
 from summarizer import extractive_one_sentence_summary
 from web_app import filter_articles_by_date
 
@@ -461,6 +468,69 @@ class TestWebHelpers(unittest.TestCase):
             unsent, skipped = reloaded.filter_unsent([a_recent_major, a_dup_title, a_recent_cartoon])
             self.assertEqual(skipped, 2)  # 원문 URL 일치 1건 + 제목 유사 1건 모두 차단
             self.assertEqual([a.unique_key for a in unsent], [a_recent_cartoon.unique_key])
+
+    def test_monday_weekend_window_same_story_and_archive(self) -> None:
+        from datetime import datetime
+
+        # 1) 월요일 오전 06:30 -> 직전 금요일 00:00 ~ 월요일 06:30 (79시간)
+        mon = datetime(2026, 11, 30, 6, 30, 0, tzinfo=KST)
+        mon_hours, mon_desc = resolve_auto_collection_hours(mon)
+        self.assertEqual(mon_hours, 79)
+        self.assertIn("금·토·일·월", mon_desc)
+
+        # 화요일 오전 06:30 -> 최근 24시간
+        tue = datetime(2026, 12, 1, 6, 30, 0, tzinfo=KST)
+        tue_hours, _ = resolve_auto_collection_hours(tue)
+        self.assertEqual(tue_hours, 24)
+
+        # 2) 제목 표현이 달라도 같은 사건(이용철 법무장관 임명)이면 동일 기사로 판별
+        art1 = NewsArticle(
+            "2026-11-30 06:30:00",
+            "인권",
+            "이용철 청문보고서 채택 직후 임명…수사·기소 분리 후 첫 법무장관",
+            "이 장관은 78년 만의 형사사법 체제 대전환의 시기에 법무부 장관에 임명돼 막중한 책임감을 느낀다고 밝혔다.",
+            "2026-11-29 21:00:00",
+            "https://www.khan.co.kr/100",
+            "https://n.news.naver.com/mnews/article/032/100",
+            press="경향신문",
+            category="정치",
+            summary="수사·기소 분리 이후 첫 법무장관으로 이용철 장관이 임명됐다.",
+            content="이용철 신임 법무부 장관이 청문보고서 채택 직후 임명됐다. 형사사법 체제 대전환을 강조했다.",
+        )
+        art2 = NewsArticle(
+            "2026-11-30 06:30:00",
+            "인권",
+            "이 대통령, 이용철 임명 재가…석달 만에 법무장관 공백 해소",
+            "이용철 신임 법무부 장관은 78년 만의 형사사법체제 대전환 시기에 막중한 책임감을 느낀다고 소감을 밝혔다.",
+            "2026-11-29 21:05:00",
+            "https://www.hani.co.kr/200",
+            "https://n.news.naver.com/mnews/article/028/200",
+            press="한겨레",
+            category="정치",
+            summary="정성호 전 장관 퇴임 석 달 만에 이용철 법무부 장관 임명이 재가됐다.",
+            content="대통령이 이용철 법무부 장관 임명을 재가하며 공백을 해소했다.",
+        )
+        self.assertTrue(articles_are_same_story(art1, art2))
+        picked = select_top_diverse_articles([art1, art2], max_domestic=3, max_per_overseas=2)
+        self.assertEqual(len(picked), 1)
+
+        # 3) 영구 분석용 아카이브 저장 및 sent_to_kakao 갱신 검증
+        with tempfile.TemporaryDirectory() as tmpdir:
+            archive = NewsArchiveStore(archive_dir=tmpdir)
+            added1, total1 = archive.upsert_articles([art1, art2])
+            self.assertEqual((added1, total1), (2, 2))
+
+            art1.sent_to_kakao = True
+            added2, total2 = archive.upsert_articles([art1])
+            self.assertEqual((added2, total2), (0, 2))
+
+            with archive.csv_path.open("r", encoding="utf-8-sig", newline="") as fp:
+                rows = list(csv.DictReader(fp))
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0]["sent_to_kakao"], "Y")
+            self.assertEqual(rows[1]["sent_to_kakao"], "N")
+            self.assertIn("형사사법", rows[0]["content"])
+            self.assertTrue(archive.jsonl_path.exists())
 
 
 if __name__ == "__main__":

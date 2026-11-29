@@ -3,6 +3,7 @@ name: Daily Naver News Briefing to KakaoTalk
 on:
   schedule:
     # UTC 21:30 = 한국시간(KST) 매일 오전 06:30
+    # 월요일 오전 06:30 실행 시 --hours auto 가 자동으로 금·토·일·월 오전 기사까지 통합 수집
     - cron: "30 21 * * *"
   workflow_dispatch:
     inputs:
@@ -15,9 +16,9 @@ on:
         required: false
         default: "friends"
       hours:
-        description: "수집 기간(시간 단위, 기본 24시간)"
+        description: "수집 기간 (auto=월요일 주말통합/평일 24시간, 또는 숫자 시간)"
         required: false
-        default: "24"
+        default: "auto"
 
 permissions:
   contents: write
@@ -53,7 +54,7 @@ jobs:
         run: |
           HOURS="${{ github.event.inputs.hours }}"
           if [ -z "$HOURS" ]; then
-            HOURS="24"
+            HOURS="auto"
           fi
           ARGS="--once --hours $HOURS"
           if [ -n "${{ github.event.inputs.keywords }}" ]; then
@@ -64,17 +65,17 @@ jobs:
           fi
           eval python collector.py $ARGS
 
-      - name: Persist sent_history.json (prevent duplicate KakaoTalk messages)
+      - name: Persist sent_history.json and analysis archive (archive/news_archive.*)
         run: |
-          if ! git diff --quiet sent_history.json; then
+          git add sent_history.json archive/
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add sent_history.json
-            git commit -m "chore: update sent_history.json [skip ci]"
+            git commit -m "chore: archive daily news & update sent_history [skip ci]"
             git push
           fi
 
-      - name: Upload daily news archive
+      - name: Upload daily news archive artifact
         uses: actions/upload-artifact@v4
         if: always()
         with:
