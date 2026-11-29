@@ -257,52 +257,46 @@ def run_news_search(
 
 
 def render_kakao_chat_preview(messages: list[Any], target_desc: str, summary_method: str) -> None:
-    st.markdown(
-        f"""
-        <div style="background:#a9bdce; padding:12px 14px; border-radius:12px 12px 0 0; color:#0f172a;">
-          <div style="font-weight:700; font-size:15px;">💬 카카오톡 전송 미리보기</div>
-          <div style="font-size:12px; color:#334155;">대상: {html.escape(target_desc)} · 총 {len(messages)}건 · {html.escape(summary_method)}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    bubbles_html = []
+    bubbles: list[str] = []
     for idx, msg in enumerate(messages):
         bg = "#fee500" if idx == 0 else "#ffffff"
         safe_text = html.escape(msg.text).replace("\n", "<br>")
         safe_url = html.escape(msg.url)
         safe_btn = html.escape(msg.button_title)
         safe_label = html.escape(msg.label)
-        bubbles_html.append(
-            f"""
-            <div style="background:{bg}; border-radius:12px; padding:11px 13px; margin-bottom:10px;
-                        box-shadow:0 1px 5px rgba(15,23,42,0.08); color:#191919;">
-              <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700;
-                          color:#475569; padding-bottom:5px; margin-bottom:6px; border-bottom:1px dashed #cbd5e1;">
-                <span>{idx + 1}/{len(messages)} · {safe_label}</span>
-                <span>{len(msg.text)}/200자</span>
-              </div>
-              <div style="font-size:13px; line-height:1.5; word-break:break-word;">{safe_text}</div>
-              <a href="{safe_url}" target="_blank" rel="noopener noreferrer"
-                 style="display:block; margin-top:8px; padding:6px; text-align:center; border-radius:7px;
-                        background:rgba(241,245,249,0.9); color:#1e293b; text-decoration:none;
-                        font-size:12px; font-weight:700; border:1px solid #e2e8f0;">
-                {safe_btn}
-              </a>
-            </div>
-            """
+        bubbles.append(
+            f'<div style="background:{bg};border-radius:12px;padding:11px 13px;margin-bottom:10px;'
+            f'box-shadow:0 1px 5px rgba(15,23,42,0.08);color:#191919;">'
+            f'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;'
+            f'font-size:11.5px;font-weight:700;color:#475569;padding-bottom:6px;margin-bottom:6px;'
+            f'border-bottom:1px dashed #cbd5e1;">'
+            f'<span>{idx + 1}/{len(messages)} · {safe_label}</span>'
+            f'<span style="flex-shrink:0;">{len(msg.text)}/200자</span>'
+            f"</div>"
+            f'<div style="font-size:13px;line-height:1.55;word-break:break-word;">{safe_text}</div>'
+            f'<a href="{safe_url}" target="_blank" rel="noopener noreferrer" '
+            f'style="display:block;margin-top:8px;padding:7px;text-align:center;border-radius:8px;'
+            f'background:rgba(241,245,249,0.92);color:#1e293b;text-decoration:none;'
+            f'font-size:12px;font-weight:700;border:1px solid #e2e8f0;">{safe_btn}</a>'
+            f"</div>"
         )
 
-    st.markdown(
-        f"""
-        <div style="background:#bacee0; padding:14px; border-radius:0 0 12px 12px;
-                    max-height:680px; overflow-y:auto;">
-          {''.join(bubbles_html)}
-        </div>
-        """,
-        unsafe_allow_html=True,
+    preview_html = (
+        '<div style="border-radius:12px;overflow:hidden;border:1px solid #cbd5e1;'
+        'box-shadow:0 4px 16px rgba(15,23,42,0.08);font-family:Pretendard,Malgun Gothic,sans-serif;">'
+        '<div style="background:#a9bdce;padding:12px 14px;color:#0f172a;border-bottom:1px solid rgba(15,23,42,0.08);">'
+        '<div style="font-weight:700;font-size:15px;">💬 카카오톡 전송 미리보기</div>'
+        f'<div style="font-size:12px;color:#334155;margin-top:2px;">대상: {html.escape(target_desc)} · 총 {len(messages)}건 · {html.escape(summary_method)}</div>'
+        "</div>"
+        '<div style="background:#bacee0;padding:14px;max-height:680px;overflow-y:auto;">'
+        f'{"".join(bubbles)}'
+        "</div>"
+        "</div>"
     )
+    if hasattr(st, "html"):
+        st.html(preview_html)
+    else:
+        st.markdown(preview_html, unsafe_allow_html=True)
 
 
 def main() -> None:
@@ -465,9 +459,7 @@ def main() -> None:
                     date_to=date_to_val.isoformat() if date_to_val else None,
                 )
                 st.session_state["search_data"] = result
-                # 체크박스 상태 초기화
-                for idx, art in enumerate(result["articles"]):
-                    st.session_state[f"pick_{idx}"] = art.unique_key in result["selected_keys"]
+                st.session_state["selected_article_keys"] = set(result["selected_keys"])
             except Exception as exc:  # noqa: BLE001
                 st.error(f"검색 중 오류가 발생했습니다: {exc}")
 
@@ -482,11 +474,19 @@ def main() -> None:
         return
 
     domestic, overseas = group_articles_by_region(articles)
+    selected_key_set: set[str] = st.session_state.setdefault(
+        "selected_article_keys",
+        set(search_data.get("selected_keys", set())),
+    )
 
-    # 현재 체크된 기사 목록 계산
-    selected_articles = [
-        art for idx, art in enumerate(articles) if st.session_state.get(f"pick_{idx}", False)
-    ]
+    def _toggle_article(article_key: str, widget_key: str) -> None:
+        if st.session_state.get(widget_key, False):
+            st.session_state["selected_article_keys"].add(article_key)
+        else:
+            st.session_state["selected_article_keys"].discard(article_key)
+
+    # 현재 선택된 기사 목록 계산 (권역 탭을 전환해도 다른 권역의 선택 상태 유지)
+    selected_articles = [art for art in articles if art.unique_key in selected_key_set]
     if any(not a.summary for a in selected_articles):
         with st.spinner("추가 선택한 기사의 원문 핵심 요약을 생성하는 중..."):
             search_data["summary_method"] = enrich_articles_with_summaries(selected_articles)
@@ -568,7 +568,16 @@ def main() -> None:
             with st.container(border=True):
                 row_l, row_r = st.columns([0.08, 0.92])
                 with row_l:
-                    st.checkbox("선택", key=f"pick_{idx}", disabled=is_sent, label_visibility="collapsed")
+                    wkey = f"pick_{idx}"
+                    st.checkbox(
+                        "선택",
+                        value=(art.unique_key in selected_key_set) and not is_sent,
+                        key=wkey,
+                        disabled=is_sent,
+                        on_change=_toggle_article,
+                        args=(art.unique_key, wkey),
+                        label_visibility="collapsed",
+                    )
                 with row_r:
                     st.caption(
                         f"**[{scope_tag}]** `{art.category}` · **{art.press}** · {art.pub_date} · `#{art.keyword}`{sent_label}"
