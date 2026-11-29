@@ -664,7 +664,7 @@
       <div class="sched-box" title="웹 UI가 실행 중일 때 매일 지정한 시각에 자동 수집·전송합니다">
         <span class="dot" id="schedDot"></span>
         <span>매일 자동</span>
-        <input type="time" id="schedTimeInput" value="08:00" />
+        <input type="time" id="schedTimeInput" value="06:30" />
         <label style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
           <input type="checkbox" id="schedEnabledCheck" checked />
           <span id="schedLabel">ON</span>
@@ -728,8 +728,8 @@
         <div class="field col-6">
           <label class="field-label">수집 기간 (기사 발행일 기준)</label>
           <div class="inline-row">
-            <button type="button" class="preset-btn" data-days="1">최근 24시간</button>
-            <button type="button" class="preset-btn active" data-days="3">최근 3일</button>
+            <button type="button" class="preset-btn active" data-days="24h">최근 24시간</button>
+            <button type="button" class="preset-btn" data-days="3">최근 3일</button>
             <button type="button" class="preset-btn" data-days="7">최근 7일</button>
             <button type="button" class="preset-btn" data-days="30">최근 30일</button>
             <button type="button" class="preset-btn" data-days="all">전체</button>
@@ -858,6 +858,7 @@
       selectedIds: new Set(),
       kakaoPreview: [],
       summaryMethod: "원문 핵심 요약",
+      activeHours: 24,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -890,10 +891,21 @@
         b.classList.toggle("active", b.dataset.days === String(days));
       });
       if (days === "all") {
+        state.activeHours = null;
         $("dateFrom").value = "";
         $("dateTo").value = "";
         return;
       }
+      if (days === "24h") {
+        state.activeHours = 24;
+        const today = new Date();
+        const yesterday = new Date();
+        yesterday.setDate(today.getDate() - 1);
+        $("dateFrom").value = formatDate(yesterday);
+        $("dateTo").value = formatDate(today);
+        return;
+      }
+      state.activeHours = null;
       const today = new Date();
       const from = new Date();
       from.setDate(today.getDate() - (Number(days) - 1));
@@ -1037,7 +1049,7 @@
         renderPressChips();
         renderKakaoStatus();
         renderSchedulerStatus(state.config.scheduler);
-        applyDatePreset(3);
+        applyDatePreset("24h");
       } catch (err) {
         showToast(err.message, "error");
       }
@@ -1100,14 +1112,18 @@
               ? `<span class="badge badge-overseas">해외 · ${escapeHtml(art.region)}</span>`
               : `<span class="badge badge-domestic">국내</span>`;
           const pressClass = CORE_PRESS.includes(art.press) ? `badge-press-${art.press}` : "";
+          const sentBadge = art.already_sent
+            ? `<span class="badge" style="background:#e2e8f0; color:#64748b;">✅ 이미 전송됨</span>`
+            : "";
           return `
             <article class="article-card ${checked ? "checked" : ""}" data-id="${art.id}">
-              <input type="checkbox" class="article-check" data-id="${art.id}" ${checked ? "checked" : ""} />
+              <input type="checkbox" class="article-check" data-id="${art.id}" ${checked ? "checked" : ""} ${art.already_sent ? "disabled" : ""} />
               <div class="article-body">
                 <div class="article-meta">
                   ${scopeBadge}
                   <span class="badge badge-category">${escapeHtml(art.category || "사회")}</span>
                   <span class="badge badge-press ${pressClass}">${escapeHtml(art.press)}</span>
+                  ${sentBadge}
                   <span class="pub-date">${escapeHtml(art.pub_date)}</span>
                   <span class="pub-date">· #${escapeHtml(art.keyword)}</span>
                 </div>
@@ -1219,8 +1235,9 @@
         custom_keywords: getCustomKeywordsFromInput(),
         keyword_mode: getKeywordMode(),
         press_list: Array.from(state.selectedPress),
-        date_from: $("dateFrom").value || null,
-        date_to: $("dateTo").value || null,
+        hours: state.activeHours,
+        date_from: state.activeHours ? null : ($("dateFrom").value || null),
+        date_to: state.activeHours ? null : ($("dateTo").value || null),
         sort: "date",
         save_files: true,
       };
@@ -1372,6 +1389,7 @@
     });
     ["dateFrom", "dateTo"].forEach((id) => {
       $(id).addEventListener("change", () => {
+        state.activeHours = null;
         document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
       });
     });

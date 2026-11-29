@@ -2,8 +2,8 @@ name: Daily Naver News Briefing to KakaoTalk
 
 on:
   schedule:
-    # UTC 23:00 = 한국시간(KST) 매일 오전 08:00
-    - cron: "0 23 * * *"
+    # UTC 21:30 = 한국시간(KST) 매일 오전 06:30
+    - cron: "30 21 * * *"
   workflow_dispatch:
     inputs:
       keywords:
@@ -14,6 +14,13 @@ on:
         description: "전송 대상 (friends / me / both)"
         required: false
         default: "friends"
+      hours:
+        description: "수집 기간(시간 단위, 기본 24시간)"
+        required: false
+        default: "24"
+
+permissions:
+  contents: write
 
 jobs:
   collect-and-send:
@@ -44,7 +51,11 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OUTPUT_FORMAT: "all"
         run: |
-          ARGS="--once --no-dedup"
+          HOURS="${{ github.event.inputs.hours }}"
+          if [ -z "$HOURS" ]; then
+            HOURS="24"
+          fi
+          ARGS="--once --hours $HOURS"
           if [ -n "${{ github.event.inputs.keywords }}" ]; then
             ARGS="$ARGS --keywords \"${{ github.event.inputs.keywords }}\""
           fi
@@ -52,6 +63,16 @@ jobs:
             ARGS="$ARGS --kakao-mode ${{ github.event.inputs.kakao_mode }}"
           fi
           eval python collector.py $ARGS
+
+      - name: Persist sent_history.json (prevent duplicate KakaoTalk messages)
+        run: |
+          if ! git diff --quiet sent_history.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add sent_history.json
+            git commit -m "chore: update sent_history.json [skip ci]"
+            git push
+          fi
 
       - name: Upload daily news archive
         uses: actions/upload-artifact@v4

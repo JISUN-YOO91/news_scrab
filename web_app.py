@@ -30,6 +30,8 @@ from kakao_notifier import (
 )
 from naver_news_client import NaverNewsAPIError, NaverNewsClient, NewsArticle
 from press_filter import DEFAULT_PRESS_NAMES, PRESS_CATALOG, resolve_press_names
+from ranker import filter_articles_by_hours, rank_articles, select_top_diverse_articles
+from sent_history import SentHistoryStore
 from storage import NewsStorage, group_articles_by_region, parse_output_formats
 from summarizer import enrich_articles_with_summaries
 
@@ -59,6 +61,7 @@ class SearchRequest(BaseModel):
     custom_keywords: list[str] = Field(default_factory=list)
     keyword_mode: str = "append"  # append | replace
     press_list: list[str] = Field(default_factory=lambda: list(DEFAULT_PRESS_NAMES))
+    hours: int | None = None  # 예: 24 (최근 24시간 정확한 필터)
     date_from: str | None = None  # YYYY-MM-DD
     date_to: str | None = None  # YYYY-MM-DD
     sort: str = "date"  # date | sim
@@ -243,22 +246,36 @@ def execute_search_pipeline(req: SearchRequest) -> dict[str, Any]:
     client = _make_naver_client()
 
     all_fetched: list[NewsArticle] = []
+    sim_rank_keys: set[str] = set()
+    has_time_filter = bool(req.hours or req.date_from or req.date_to)
     for kw in plan.effective_keywords:
         try:
-            batch = client.search_news_by_press(
+            recent_batch = client.search_news_by_press(
                 keyword=kw,
                 allowed_press=allowed_press,
-                target_count=max(req.target_per_keyword, 12 if (req.date_from or req.date_to) else req.target_per_keyword),
-                sort=req.sort,
+                target_count=max(req.target_per_keyword, 12 if has_time_filter else req.target_per_keyword),
+                sort="date",
                 topic=plan.topic_label,
                 max_pages=2,
             )
-            all_fetched.extend(batch)
+            sim_batch = client.search_news_by_press(
+                keyword=kw,
+                allowed_press=allowed_press,
+                target_count=max(6, req.target_per_keyword // 2),
+                sort="sim",
+                topic=plan.topic_label,
+                max_pages=1,
+            )
+            sim_rank_keys.update(a.unique_key for a in sim_batch if a.unique_key)
+            all_fetched.extend(recent_batch + sim_batch)
         except NaverNewsAPIError as exc:
             logger.warning("키워드 '%s' 조회 실패: %s", kw, exc)
 
-    # 날짜 필터 적용 (수집 기간)
-    all_fetched = filter_articles_by_date(all_fetched, req.date_from, req.date_to)
+    # 최근 N시간 또는 날짜 범위 필터 적용
+    if req.hours and req.hours > 0:
+        all_fetched = filter_articles_by_hours(all_fetched, hours=req.hours)
+    else:
+        all_fetched = filter_articles_by_date(all_fetched, req.date_from, req.date_to)
 
     # 해외 5권역 보충 수집
     extra = supplement_overseas_regions(
@@ -270,15 +287,18 @@ def execute_search_pipeline(req: SearchRequest) -> dict[str, Any]:
         sort=req.sort,
         logger=logger,
     )
-    extra = filter_articles_by_date(extra, req.date_from, req.date_to)
+    if req.hours and req.hours > 0:
+        extra = filter_articles_by_hours(extra, hours=req.hours)
+    else:
+        extra = filter_articles_by_date(extra, req.date_from, req.date_to)
     all_fetched.extend(extra)
 
-    # 배치 내 중복 제거 (웹 검색에서는 이전 기록 때문에 빈 화면이 나오지 않도록 배치 기준 중복 제거)
+    # 배치 내 중복 제거
     storage = NewsStorage(output_dir=BASE_DIR / os.getenv("OUTPUT_DIR", "data"))
     deduped, duplicate_count = storage.deduplicate(all_fetched, use_history=False)
 
-    # 최신 발행일 순 정렬
-    deduped.sort(key=lambda a: a.pub_date, reverse=True)
+    # 중요도·관심도 + 최신성 종합 랭킹 정렬
+    deduped = rank_articles(deduped, sim_rank_keys=sim_rank_keys)
 
     saved_files: list[str] = []
     if req.save_files and deduped:
@@ -295,7 +315,16 @@ def execute_search_pipeline(req: SearchRequest) -> dict[str, Any]:
     kakao_cfg = config.get("kakao", {})
     max_dom = int(kakao_cfg.get("max_domestic", 3))
     max_ov = int(kakao_cfg.get("max_per_overseas_region", 2))
-    selected_keys = _default_kakao_selected_keys(deduped, max_domestic=max_dom, max_per_overseas=max_ov)
+
+    # 이미 카카오톡으로 발송된 기사는 자동 추천 선택에서 제외
+    sent_store = SentHistoryStore()
+    unsent_ranked, _ = sent_store.filter_unsent(deduped)
+    recommended_articles = select_top_diverse_articles(
+        unsent_ranked,
+        max_domestic=max_dom,
+        max_per_overseas=max_ov,
+    )
+    selected_keys = {a.unique_key for a in recommended_articles}
 
     selected_articles = [a for a in deduped if a.unique_key in selected_keys]
     summary_method = enrich_articles_with_summaries(selected_articles)
@@ -312,6 +341,7 @@ def execute_search_pipeline(req: SearchRequest) -> dict[str, Any]:
         row = art.to_dict()
         row["id"] = idx
         row["display_url"] = art.display_url
+        row["already_sent"] = sent_store.is_already_sent(art)
         row["selected_for_kakao"] = art.unique_key in selected_keys
         articles_json.append(row)
 
@@ -344,7 +374,7 @@ class DailyWebScheduler:
 
     def __init__(self) -> None:
         self.enabled: bool = False
-        self.schedule_time: str = "08:00"
+        self.schedule_time: str = "06:30"
         self.last_run_at: str | None = None
         self.last_status: str = "대기 중"
         self._lock = threading.Lock()
@@ -376,8 +406,7 @@ class DailyWebScheduler:
                     custom_keywords=config.get("custom_keywords", []),
                     keyword_mode=config.get("custom_keyword_mode", "append"),
                     press_list=config.get("press_filter", DEFAULT_PRESS_NAMES),
-                    date_from=yesterday.isoformat(),
-                    date_to=today.isoformat(),
+                    hours=24,
                     save_files=True,
                 )
             )
@@ -385,12 +414,18 @@ class DailyWebScheduler:
             selected_payloads = [
                 ArticlePayload(**{k: v for k, v in a.items() if k in ArticlePayload.model_fields})
                 for a in result["articles"]
-                if a.get("selected_for_kakao")
+                if a.get("selected_for_kakao") and not a.get("already_sent")
             ]
             if selected_payloads and notifier.is_configured:
                 selected_articles = _payloads_to_articles(selected_payloads)
+                sent_store = SentHistoryStore()
+                unsent_articles, _ = sent_store.filter_unsent(selected_articles)
+                if not unsent_articles:
+                    self.last_status = "미발송 신규 기사 없음 (중복 제외)"
+                    return
+                enrich_articles_with_summaries(unsent_articles)
                 messages = build_kakao_messages(
-                    articles=selected_articles,
+                    articles=unsent_articles,
                     topic_label=result["topic_label"],
                     press_names=result["press_names"],
                     max_domestic=10,
@@ -398,6 +433,7 @@ class DailyWebScheduler:
                 )
                 mode = str(config.get("kakao", {}).get("mode", "friends"))
                 sent = notifier.send_digest(messages, mode=mode, dry_run=False)
+                sent_store.record_sent(unsent_articles)
                 self.last_status = f"성공 (수집 {result['counts']['total']}건, 카톡 {sent}건 전송)"
             else:
                 self.last_status = f"수집 완료 ({result['counts']['total']}건, 카톡 미전송)"
@@ -576,17 +612,26 @@ def kakao_send_api(req: KakaoSendRequest) -> dict[str, Any]:
         )
 
     articles = _payloads_to_articles(req.articles)
-    enrich_articles_with_summaries(articles)
+    sent_store = SentHistoryStore()
+    unsent_articles, skipped_dupes = sent_store.filter_unsent(articles)
+    if not unsent_articles:
+        raise HTTPException(
+            status_code=400,
+            detail=f"선택한 기사 {len(articles)}건이 모두 이미 카카오톡으로 발송된 기사입니다. (중복 발송 차단됨)",
+        )
+
+    enrich_articles_with_summaries(unsent_articles)
     messages = build_kakao_messages(
-        articles=articles,
+        articles=unsent_articles,
         topic_label=req.topic_label,
         press_names=req.press_names,
-        max_domestic=len(articles),
-        max_per_overseas_region=len(articles),
+        max_domestic=len(unsent_articles),
+        max_per_overseas_region=len(unsent_articles),
     )
 
     try:
         sent_count = notifier.send_digest(messages, mode=req.mode, dry_run=False)
+        sent_store.record_sent(unsent_articles)
     except (KakaoNotifierError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -600,6 +645,7 @@ def kakao_send_api(req: KakaoSendRequest) -> dict[str, Any]:
         "ok": True,
         "sent_count": sent_count,
         "message_cards": len(messages),
+        "skipped_duplicates": skipped_dupes,
         "target_label": target_label,
     }
 

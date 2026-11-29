@@ -31,6 +31,8 @@ from kakao_notifier import (
 )
 from naver_news_client import NaverNewsAPIError, NaverNewsClient, NewsArticle
 from press_filter import DEFAULT_PRESS_NAMES, PRESS_CATALOG, PressInfo, resolve_press_names
+from ranker import filter_articles_by_hours, rank_articles, select_top_diverse_articles
+from sent_history import SentHistoryStore
 from storage import NewsStorage, group_articles_by_region, parse_output_formats
 from summarizer import enrich_articles_with_summaries
 
@@ -128,7 +130,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
         dest="schedule_time",
         type=str,
         default=None,
-        help="매일 자동 수집할 시각 (24시간 형식 HH:MM, 기본값: 08:00)",
+        help="매일 자동 수집할 시각 (24시간 형식 HH:MM, 기본값: 06:30)",
+    )
+    parser.add_argument(
+        "--hours",
+        type=int,
+        default=24,
+        help="최근 N시간 이내 기사 우선 수집 (기본: 24, 0이면 기간 제한 없음)",
     )
     parser.add_argument(
         "--format",
@@ -447,20 +455,43 @@ def collect_once(
     )
 
     all_fetched: list[NewsArticle] = []
+    sim_rank_keys: set[str] = set()
     for keyword in plan.effective_keywords:
         try:
-            articles = client.search_news_by_press(
+            # 1) 최신순(date)으로 최근 기사 확보
+            recent_articles = client.search_news_by_press(
                 keyword=keyword,
                 allowed_press=allowed_press,
-                target_count=target_per_keyword,
-                sort=sort,
+                target_count=max(target_per_keyword, 10),
+                sort="date",
                 topic=plan.topic_label,
                 max_pages=2,
             )
-            logger.info("키워드 '%s': 지정 언론사 기사 %d건 확보", keyword, len(articles))
-            all_fetched.extend(articles)
+            # 2) 정확도·관심도순(sim)으로 주요 기사 보강 및 관심도 시그널 수집
+            sim_articles = client.search_news_by_press(
+                keyword=keyword,
+                allowed_press=allowed_press,
+                target_count=max(6, target_per_keyword // 2),
+                sort="sim",
+                topic=plan.topic_label,
+                max_pages=1,
+            )
+            sim_rank_keys.update(a.unique_key for a in sim_articles if a.unique_key)
+            combined = recent_articles + sim_articles
+            logger.info("키워드 '%s': 지정 언론사 기사 %d건 조회(최신+주요)", keyword, len(combined))
+            all_fetched.extend(combined)
         except NaverNewsAPIError as exc:
             logger.error("키워드 '%s' 수집 실패: %s", keyword, exc)
+
+    # 최근 N시간 필터 적용 (부족하면 72시간까지 완화하되 최신성 점수로 24시간 이내 기사를 최우선 선별)
+    hours_window = getattr(args, "hours", 24)
+    if hours_window and hours_window > 0:
+        within_window = filter_articles_by_hours(all_fetched, hours=hours_window)
+        if len(within_window) >= 6:
+            all_fetched = within_window
+        else:
+            wider = filter_articles_by_hours(all_fetched, hours=max(hours_window * 3, 72))
+            all_fetched = wider or all_fetched
 
     # 해외 5개 권역(북미, 동북아, 중동, 유럽, 동남아) 보충 수집
     overseas_extra = supplement_overseas_regions(
@@ -472,6 +503,9 @@ def collect_once(
         sort=sort,
         logger=logger,
     )
+    if hours_window and hours_window > 0:
+        overseas_recent = filter_articles_by_hours(overseas_extra, hours=max(hours_window, 72))
+        overseas_extra = overseas_recent or overseas_extra
     all_fetched.extend(overseas_extra)
 
     if not all_fetched:
@@ -484,6 +518,9 @@ def collect_once(
     if not new_articles:
         logger.info("신규 기사 없음 (중복 %d건 제외)", duplicate_count)
         return []
+
+    # 중요도·관심도 + 최신성 종합 랭킹 정렬
+    new_articles = rank_articles(new_articles, sim_rank_keys=sim_rank_keys)
 
     domestic, overseas = group_articles_by_region(new_articles)
     overseas_summary = ", ".join(f"{r} {len(overseas[r])}건" for r in OVERSEAS_REGIONS)
@@ -507,21 +544,33 @@ def collect_once(
         ", ".join(str(p) for p in saved_paths),
     )
 
-    # 카카오톡 전송
+    # 카카오톡 전송 (이미 보낸 기사 sent_history.json 기준 엄격 제외)
     kakao_cfg = config.get("kakao", {})
     kakao_enabled = bool(kakao_cfg.get("enabled", True)) and not args.no_kakao
     kakao_mode = (args.kakao_mode or str(kakao_cfg.get("mode", "friends"))).strip().lower()
     if kakao_enabled or args.dry_run_kakao:
+        sent_store = SentHistoryStore()
+        unsent_candidates, already_sent_skipped = sent_store.filter_unsent(new_articles)
+        if already_sent_skipped:
+            logger.info("이미 카카오톡으로 보낸 중복 기사 %d건 제외", already_sent_skipped)
+
         max_dom = int(kakao_cfg.get("max_domestic", 3))
         max_ov = int(kakao_cfg.get("max_per_overseas_region", 2))
-        targets_for_summary = list(domestic[:max_dom])
-        for region in OVERSEAS_REGIONS:
-            targets_for_summary.extend(overseas[region][:max_ov])
-        summary_method = enrich_articles_with_summaries(targets_for_summary)
-        logger.info("원문 기반 핵심 한 문장 요약 완료 (%s, %d건)", summary_method, len(targets_for_summary))
+        targets_for_kakao = select_top_diverse_articles(
+            unsent_candidates,
+            max_domestic=max_dom,
+            max_per_overseas=max_ov,
+        )
+
+        if not targets_for_kakao:
+            logger.info("새로 보낼 미발송 기사가 없어 카카오톡 전송을 건너뜁니다.")
+            return new_articles
+
+        summary_method = enrich_articles_with_summaries(targets_for_kakao)
+        logger.info("원문 기반 핵심 한 문장 요약 완료 (%s, %d건)", summary_method, len(targets_for_kakao))
 
         messages = build_kakao_messages(
-            articles=new_articles,
+            articles=targets_for_kakao,
             topic_label=plan.topic_label,
             press_names=press_names,
             max_domestic=max_dom,
@@ -544,12 +593,18 @@ def collect_once(
         else:
             try:
                 sent_count = notifier.send_digest(messages, mode=kakao_mode, dry_run=False)
+                recorded = sent_store.record_sent(targets_for_kakao)
                 target_label = (
                     f"친구({', '.join(notifier.receiver_names)})"
                     if kakao_mode == "friends"
                     else ("나와의 채팅" if kakao_mode == "me" else f"나+친구({', '.join(notifier.receiver_names)})")
                 )
-                logger.info("카카오톡 전송 완료 [%s] (%d건)", target_label, sent_count)
+                logger.info(
+                    "카카오톡 전송 완료 [%s] (%d건 발송, 발송 이력 %d건 기록)",
+                    target_label,
+                    sent_count,
+                    recorded,
+                )
             except KakaoNotifierError as exc:
                 logger.error("카카오톡 전송 실패: %s", exc)
 
@@ -584,7 +639,7 @@ def main() -> int:
     schedule_time = (
         args.schedule_time
         or os.getenv("SCHEDULE_TIME", "").strip()
-        or str(config.get("schedule_time", "08:00")).strip()
+        or str(config.get("schedule_time", "06:30")).strip()
     )
 
     if not HHMM_RE.match(schedule_time):

@@ -28,6 +28,8 @@ from kakao_notifier import (
 )
 from naver_news_client import NaverNewsAPIError, NaverNewsClient, NewsArticle
 from press_filter import DEFAULT_PRESS_NAMES, PRESS_CATALOG, resolve_press_names
+from ranker import filter_articles_by_hours, rank_articles, select_top_diverse_articles
+from sent_history import SentHistoryStore
 from storage import EXCEL_HEADERS, FIELDNAMES, NewsStorage, group_articles_by_region
 from summarizer import enrich_articles_with_summaries
 from web_app import filter_articles_by_date
@@ -140,6 +142,7 @@ def run_news_search(
     custom_keywords: list[str],
     keyword_mode: str,
     press_list: list[str],
+    hours: int | None,
     date_from: str | None,
     date_to: str | None,
 ) -> dict[str, Any]:
@@ -159,10 +162,13 @@ def run_news_search(
     )
 
     all_fetched: list[NewsArticle] = []
-    target_per_kw = 12 if (date_from or date_to) else int(config.get("target_per_keyword", 8))
+    sim_rank_keys: set[str] = set()
+    has_time_filter = bool(hours or date_from or date_to)
+    target_per_kw = 12 if has_time_filter else int(config.get("target_per_keyword", 8))
+
     for kw in plan.effective_keywords:
         try:
-            batch = client.search_news_by_press(
+            recent_batch = client.search_news_by_press(
                 keyword=kw,
                 allowed_press=allowed_press,
                 target_count=target_per_kw,
@@ -170,11 +176,23 @@ def run_news_search(
                 topic=plan.topic_label,
                 max_pages=2,
             )
-            all_fetched.extend(batch)
+            sim_batch = client.search_news_by_press(
+                keyword=kw,
+                allowed_press=allowed_press,
+                target_count=max(6, target_per_kw // 2),
+                sort="sim",
+                topic=plan.topic_label,
+                max_pages=1,
+            )
+            sim_rank_keys.update(a.unique_key for a in sim_batch if a.unique_key)
+            all_fetched.extend(recent_batch + sim_batch)
         except NaverNewsAPIError as exc:
             st.warning(f"키워드 '{kw}' 조회 중 오류: {exc}")
 
-    all_fetched = filter_articles_by_date(all_fetched, date_from, date_to)
+    if hours and hours > 0:
+        all_fetched = filter_articles_by_hours(all_fetched, hours=hours)
+    else:
+        all_fetched = filter_articles_by_date(all_fetched, date_from, date_to)
 
     min_per_region = int(config.get("min_per_overseas_region", 2))
     extra = supplement_overseas_regions(
@@ -186,22 +204,32 @@ def run_news_search(
         sort="date",
         logger=logger,
     )
-    extra = filter_articles_by_date(extra, date_from, date_to)
+    if hours and hours > 0:
+        extra = filter_articles_by_hours(extra, hours=hours)
+    else:
+        extra = filter_articles_by_date(extra, date_from, date_to)
     all_fetched.extend(extra)
 
     storage = NewsStorage(output_dir=BASE_DIR / os.getenv("OUTPUT_DIR", "data"))
     deduped, _ = storage.deduplicate(all_fetched, use_history=False)
-    deduped.sort(key=lambda a: a.pub_date, reverse=True)
 
-    domestic, overseas = group_articles_by_region(deduped)
+    # 중요도·관심도 + 최신성 종합 랭킹 정렬
+    deduped = rank_articles(deduped, sim_rank_keys=sim_rank_keys)
+
     kakao_cfg = config.get("kakao", {})
     max_dom = int(kakao_cfg.get("max_domestic", 3))
     max_ov = int(kakao_cfg.get("max_per_overseas_region", 2))
 
-    selected_keys: set[str] = {a.unique_key for a in domestic[:max_dom]}
-    for region in OVERSEAS_REGIONS:
-        for art in overseas[region][:max_ov]:
-            selected_keys.add(art.unique_key)
+    # 이미 카카오톡으로 발송된 기사는 자동 추천에서 제외
+    sent_store = SentHistoryStore()
+    already_sent_keys = {a.unique_key for a in deduped if sent_store.is_already_sent(a)}
+    unsent_ranked, _ = sent_store.filter_unsent(deduped)
+    recommended = select_top_diverse_articles(
+        unsent_ranked,
+        max_domestic=max_dom,
+        max_per_overseas=max_ov,
+    )
+    selected_keys = {a.unique_key for a in recommended}
 
     selected_articles = [a for a in deduped if a.unique_key in selected_keys]
     summary_method = enrich_articles_with_summaries(selected_articles)
@@ -212,6 +240,7 @@ def run_news_search(
         "press_names": press_names,
         "articles": deduped,
         "selected_keys": selected_keys,
+        "already_sent_keys": already_sent_keys,
         "summary_method": summary_method,
     }
 
@@ -339,12 +368,14 @@ def main() -> None:
         with d1:
             period_preset = st.selectbox(
                 "수집 기간",
-                ["최근 3일", "최근 24시간", "최근 7일", "최근 30일", "전체", "직접 날짜 지정"],
+                ["최근 24시간", "최근 3일", "최근 7일", "최근 30일", "전체", "직접 날짜 지정"],
                 index=0,
             )
+        hours_val: int | None = None
         with d2:
             if period_preset == "최근 24시간":
-                date_from_val, date_to_val = today - timedelta(days=1), today
+                hours_val = 24
+                date_from_val, date_to_val = None, None
             elif period_preset == "최근 3일":
                 date_from_val, date_to_val = today - timedelta(days=2), today
             elif period_preset == "최근 7일":
@@ -361,11 +392,12 @@ def main() -> None:
                     date_from_val, date_to_val = today - timedelta(days=2), today
 
             if period_preset != "직접 날짜 지정":
-                st.text_input(
-                    "적용 날짜 범위",
-                    value=f"{date_from_val} ~ {date_to_val}" if date_from_val else "전체 기간",
-                    disabled=True,
+                range_text = (
+                    "현재 시각 기준 최근 24시간 이내"
+                    if hours_val == 24
+                    else (f"{date_from_val} ~ {date_to_val}" if date_from_val else "전체 기간")
                 )
+                st.text_input("적용 수집 범위", value=range_text, disabled=True)
 
         with d3:
             press_catalog_names = [p.name for p in PRESS_CATALOG]
@@ -401,6 +433,7 @@ def main() -> None:
                     custom_keywords=custom_kws,
                     keyword_mode=keyword_mode,
                     press_list=selected_press,
+                    hours=hours_val,
                     date_from=date_from_val.isoformat() if date_from_val else None,
                     date_to=date_to_val.isoformat() if date_to_val else None,
                 )
@@ -486,19 +519,24 @@ def main() -> None:
             label_visibility="collapsed",
         )
 
+        already_sent_keys = search_data.get("already_sent_keys", set())
         for idx, art in enumerate(articles):
             if region_filter == "국내" and art.scope == "해외":
                 continue
             if region_filter in OVERSEAS_REGIONS and not (art.scope == "해외" and art.region == region_filter):
                 continue
 
+            is_sent = art.unique_key in already_sent_keys
             scope_tag = f"해외·{art.region}" if art.scope == "해외" else "국내"
+            sent_label = " · `✅ 이미 전송됨`" if is_sent else ""
             with st.container(border=True):
                 row_l, row_r = st.columns([0.08, 0.92])
                 with row_l:
-                    st.checkbox("선택", key=f"pick_{idx}", label_visibility="collapsed")
+                    st.checkbox("선택", key=f"pick_{idx}", disabled=is_sent, label_visibility="collapsed")
                 with row_r:
-                    st.caption(f"**[{scope_tag}]** `{art.category}` · **{art.press}** · {art.pub_date} · `#{art.keyword}`")
+                    st.caption(
+                        f"**[{scope_tag}]** `{art.category}` · **{art.press}** · {art.pub_date} · `#{art.keyword}`{sent_label}"
+                    )
                     st.markdown(f"**[{art.title}]({art.display_url})**")
                     if art.summary:
                         st.markdown(f"▶ **핵심요약:** {art.summary}")
@@ -523,17 +561,35 @@ def main() -> None:
             send_bottom_clicked = False
 
     if send_top_clicked or send_bottom_clicked:
-        if not kakao_messages:
+        if not selected_articles:
             st.error("전송할 기사를 1건 이상 선택해 주세요.")
         elif not notifier.is_configured:
             st.error("카카오톡 토큰이 설정되지 않았습니다. Streamlit Secrets를 확인해 주세요.")
         else:
-            with st.spinner(f"[{selected_mode_label}]로 카카오톡 전송 중..."):
-                try:
-                    sent = notifier.send_digest(kakao_messages, mode=kakao_mode, dry_run=False)
-                    st.success(f"전송 완료! [{selected_mode_label}]로 {sent}개 메시지를 보냈습니다.")
-                except KakaoNotifierError as exc:
-                    st.error(f"카카오톡 전송 실패: {exc}")
+            sent_store = SentHistoryStore()
+            unsent_to_send, skipped_dupes = sent_store.filter_unsent(selected_articles)
+            if not unsent_to_send:
+                st.warning("선택한 기사가 모두 이미 전송된 기사입니다. (중복 발송이 차단되었습니다.)")
+            else:
+                enrich_articles_with_summaries(unsent_to_send)
+                final_messages = build_kakao_messages(
+                    articles=unsent_to_send,
+                    topic_label=search_data["topic_label"],
+                    press_names=search_data["press_names"],
+                    max_domestic=len(unsent_to_send),
+                    max_per_overseas_region=len(unsent_to_send),
+                )
+                with st.spinner(f"[{selected_mode_label}]로 카카오톡 전송 중..."):
+                    try:
+                        sent = notifier.send_digest(final_messages, mode=kakao_mode, dry_run=False)
+                        sent_store.record_sent(unsent_to_send)
+                        search_data.setdefault("already_sent_keys", set()).update(
+                            a.unique_key for a in unsent_to_send
+                        )
+                        extra_note = f" (이미 보낸 중복 {skipped_dupes}건 제외)" if skipped_dupes else ""
+                        st.success(f"전송 완료! [{selected_mode_label}]로 {sent}개 메시지를 보냈습니다.{extra_note}")
+                    except KakaoNotifierError as exc:
+                        st.error(f"카카오톡 전송 실패: {exc}")
 
 
 if __name__ == "__main__":

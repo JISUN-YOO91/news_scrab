@@ -32,6 +32,8 @@ from naver_news_client import (
     format_pub_date,
 )
 from press_filter import detect_press, resolve_press_names
+from ranker import KST, filter_articles_by_hours, rank_articles, select_top_diverse_articles
+from sent_history import SentHistoryStore
 from storage import NewsStorage, parse_output_formats
 from summarizer import extractive_one_sentence_summary
 from web_app import filter_articles_by_date
@@ -390,6 +392,75 @@ class TestWebHelpers(unittest.TestCase):
                 self.assertTrue(notifier.is_configured)
                 self.assertEqual(notifier.receiver_uuids, ["env-uuid-1", "env-uuid-2"])
                 self.assertEqual(notifier.receiver_names, ["김현비", "팀원2"])
+
+    def test_hours_filter_ranking_and_sent_history(self) -> None:
+        from datetime import datetime
+
+        now = datetime(2026, 11, 30, 6, 30, 0, tzinfo=KST)
+        a_recent_major = NewsArticle(
+            "2026-11-30 06:30:00",
+            "인권, 기본권",
+            "[단독] 대법원, 청소년 인권 보호 핵심 판결 선고",
+            "대법원이 학생 기본권 보장에 관한 중요한 전원합의체 판결을 내렸다.",
+            "2026-11-30 01:00:00",
+            "https://www.hani.co.kr/1",
+            "https://n.news.naver.com/mnews/article/028/1",
+            press="한겨레",
+        )
+        a_recent_cartoon = NewsArticle(
+            "2026-11-30 06:30:00",
+            "인권",
+            "[만평] 오늘의 만평",
+            "짧은 만평",
+            "2026-11-30 05:00:00",
+            "https://www.khan.co.kr/2",
+            "https://n.news.naver.com/mnews/article/032/2",
+            press="경향신문",
+        )
+        a_old = NewsArticle(
+            "2026-11-30 06:30:00",
+            "인권",
+            "일주일 전 오래된 기사",
+            "오래된 내용입니다.",
+            "2026-11-20 09:00:00",
+            "https://www.joongang.co.kr/3",
+            "https://n.news.naver.com/mnews/article/025/3",
+            press="중앙일보",
+        )
+        a_dup_title = NewsArticle(
+            "2026-11-30 06:30:00",
+            "인권",
+            "대법원, 청소년 인권 보호 핵심 판결 선고",
+            "동일 사건 보도",
+            "2026-11-30 02:00:00",
+            "https://news.jtbc.co.kr/4",
+            "https://n.news.naver.com/mnews/article/437/4",
+            press="JTBC",
+        )
+
+        within_24h = filter_articles_by_hours([a_recent_major, a_recent_cartoon, a_old], hours=24, now=now)
+        self.assertEqual(len(within_24h), 2)
+
+        ranked = rank_articles(
+            [a_recent_cartoon, a_old, a_recent_major, a_dup_title],
+            sim_rank_keys={a_recent_major.unique_key},
+            now=now,
+        )
+        self.assertEqual(ranked[0].unique_key, a_recent_major.unique_key)
+
+        diverse = select_top_diverse_articles(ranked, max_domestic=3, max_per_overseas=2)
+        diverse_keys = [a.unique_key for a in diverse]
+        self.assertIn(a_recent_major.unique_key, diverse_keys)
+        self.assertNotIn(a_dup_title.unique_key, diverse_keys)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = SentHistoryStore(path=Path(tmpdir) / "sent_history.json")
+            self.assertEqual(store.record_sent([a_recent_major]), 1)
+
+            reloaded = SentHistoryStore(path=Path(tmpdir) / "sent_history.json")
+            unsent, skipped = reloaded.filter_unsent([a_recent_major, a_dup_title, a_recent_cartoon])
+            self.assertEqual(skipped, 2)  # 원문 URL 일치 1건 + 제목 유사 1건 모두 차단
+            self.assertEqual([a.unique_key for a in unsent], [a_recent_cartoon.unique_key])
 
 
 if __name__ == "__main__":
