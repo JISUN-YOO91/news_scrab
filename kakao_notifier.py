@@ -235,13 +235,27 @@ def format_article_card(article: NewsArticle, tag: str) -> KakaoMessagePayload:
     )
 
 
+def _format_short_month_day(date_str: str | None) -> str:
+    """'YYYY-MM-DD' 문자열을 '11/30' 형식으로 변환한다."""
+    if date_str:
+        try:
+            d = date.fromisoformat(date_str.strip()[:10])
+            return f"{d.month}/{d.day}"
+        except ValueError:
+            pass
+    today = datetime.now(KST).date()
+    return f"{today.month}/{today.day}"
+
+
 def build_summary_table_messages(
     articles: list[NewsArticle],
+    date_str: str | None = None,
 ) -> list[KakaoMessagePayload]:
     """전송된 기사들의 (지역, 분야, 건수)를 한눈에 보는 요약표 메시지(200자 이내 자동 분할)를 생성한다."""
     if not articles:
         return []
 
+    short_date = _format_short_month_day(date_str)
     region_order = {"국내": 0, **{r: idx + 1 for idx, r in enumerate(OVERSEAS_REGIONS)}}
     counts: Counter[tuple[str, str]] = Counter()
     for art in articles:
@@ -255,7 +269,7 @@ def build_summary_table_messages(
     )
     row_lines = [f"{reg} | {cat} | {cnt}건" for (reg, cat), cnt in sorted_rows]
 
-    header_sample = f"[📊 기사 요약표 (총 {len(articles)}건) 1/2]\n지역 | 분야 | 건수\n----------------"
+    header_sample = f"[📊 기사 요약표(총 {len(articles)}건) - {short_date} ^^ 1/2]\n지역 | 분야 | 건수\n----------------"
 
     # 200자 제한을 넘지 않도록 행을 묶어 1개(또는 필요 시 2개 이상)의 표 카드로 분할
     chunks: list[list[str]] = []
@@ -275,9 +289,9 @@ def build_summary_table_messages(
     total_chunks = len(chunks)
     for idx, chunk in enumerate(chunks, start=1):
         title_line = (
-            f"[📊 기사 요약표 (총 {len(articles)}건) {idx}/{total_chunks}]"
+            f"[📊 기사 요약표(총 {len(articles)}건) - {short_date} ^^ ({idx}/{total_chunks})]"
             if total_chunks > 1
-            else f"[📊 기사 요약표 (총 {len(articles)}건)]"
+            else f"[📊 기사 요약표(총 {len(articles)}건) - {short_date} ^^]"
         )
         parts = [title_line, "지역 | 분야 | 건수", "----------------", *chunk]
         text = "\n".join(parts)[:MAX_TEXT_LENGTH]
@@ -336,7 +350,7 @@ def build_kakao_messages(
             messages.append(format_article_card(art, tag=f"해외·{region}"))
 
     # 마지막에 지역 · 분야 · 건수 요약표 메시지 추가
-    messages.extend(build_summary_table_messages(included_articles))
+    messages.extend(build_summary_table_messages(included_articles, date_str=today))
 
     return messages
 

@@ -264,7 +264,7 @@ class TestStorageAndKakao(unittest.TestCase):
             self.assertIn("https://n.news.naver.com/article/028/000010", messages[1].text)
             self.assertNotIn("…", messages[1].text)
             self.assertEqual(messages[-1].label, "요약표")
-            self.assertIn("[📊 기사 요약표 (총 2건)]", messages[-1].text)
+            self.assertIn("[📊 기사 요약표(총 2건) - 11/29 ^^]", messages[-1].text)
             self.assertIn("지역 | 분야 | 건수", messages[-1].text)
             self.assertIn("국내 | 사회 | 1건", messages[-1].text)
             self.assertIn("북미 | 사회 | 1건", messages[-1].text)
