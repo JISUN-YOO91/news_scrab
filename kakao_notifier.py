@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 import json
@@ -226,6 +227,67 @@ def format_article_card(article: NewsArticle, tag: str) -> KakaoMessagePayload:
     )
 
 
+def build_summary_table_messages(
+    articles: list[NewsArticle],
+) -> list[KakaoMessagePayload]:
+    """전송된 기사들의 (지역, 분야, 건수)를 한눈에 보는 요약표 메시지(200자 이내 자동 분할)를 생성한다."""
+    if not articles:
+        return []
+
+    region_order = {"국내": 0, **{r: idx + 1 for idx, r in enumerate(OVERSEAS_REGIONS)}}
+    counts: Counter[tuple[str, str]] = Counter()
+    for art in articles:
+        region_label = art.region if art.scope == "해외" and art.region in region_order else "국내"
+        category_label = (art.category or "사회").strip()
+        counts[(region_label, category_label)] += 1
+
+    sorted_rows = sorted(
+        counts.items(),
+        key=lambda item: (region_order.get(item[0][0], 99), -item[1], item[0][1]),
+    )
+    row_lines = [f"{reg} | {cat} | {cnt}건" for (reg, cat), cnt in sorted_rows]
+
+    header_base = "[📊 기사 요약표]\n지역 | 분야 | 건수\n----------------"
+    footer_line = f"----------------\n합계: 총 {len(articles)}건"
+
+    # 200자 제한을 넘지 않도록 행을 묶어 1개(또는 필요 시 2개 이상)의 표 카드로 분할
+    chunks: list[list[str]] = []
+    current: list[str] = []
+    for line in row_lines:
+        test_lines = current + [line]
+        # 마지막 청크에는 footer_line이 붙는 여유 길이까지 함께 계산
+        estimated = "\n".join([header_base + " (1/2)"] + test_lines + [footer_line])
+        if current and len(estimated) > MAX_TEXT_LENGTH:
+            chunks.append(current)
+            current = [line]
+        else:
+            current = test_lines
+    if current:
+        chunks.append(current)
+
+    payloads: list[KakaoMessagePayload] = []
+    total_chunks = len(chunks)
+    for idx, chunk in enumerate(chunks, start=1):
+        title_line = (
+            f"[📊 기사 요약표 ({idx}/{total_chunks})]"
+            if total_chunks > 1
+            else "[📊 기사 요약표]"
+        )
+        parts = [title_line, "지역 | 분야 | 건수", "----------------", *chunk]
+        if idx == total_chunks:
+            parts.append(footer_line)
+        text = "\n".join(parts)[:MAX_TEXT_LENGTH]
+        payloads.append(
+            KakaoMessagePayload(
+                label="요약표" if total_chunks == 1 else f"요약표 ({idx}/{total_chunks})",
+                text=text,
+                url="https://news.naver.com",
+                button_title="네이버 뉴스",
+            )
+        )
+    return payloads
+
+
 def build_kakao_messages(
     articles: list[NewsArticle],
     topic_label: str,
@@ -234,7 +296,7 @@ def build_kakao_messages(
     max_per_overseas_region: int = 2,
     date_str: str | None = None,
 ) -> list[KakaoMessagePayload]:
-    """일일 뉴스 브리핑을 카카오톡 전송용 메시지 목록으로 구성한다."""
+    """일일 뉴스 브리핑(헤더 + 국내/해외 기사 카드 + 마지막 지역·분야·건수 요약표)을 구성한다."""
     today = date_str or datetime.now(KST).strftime("%Y-%m-%d")
     domestic, overseas = group_articles_by_region(articles)
     overseas_total = sum(len(items) for items in overseas.values())
@@ -259,12 +321,18 @@ def build_kakao_messages(
         )
     ]
 
+    included_articles: list[NewsArticle] = []
     for art in domestic[:max_domestic]:
+        included_articles.append(art)
         messages.append(format_article_card(art, tag="국내"))
 
     for region in OVERSEAS_REGIONS:
         for art in overseas[region][:max_per_overseas_region]:
+            included_articles.append(art)
             messages.append(format_article_card(art, tag=f"해외·{region}"))
+
+    # 마지막에 지역 · 분야 · 건수 요약표 메시지 추가
+    messages.extend(build_summary_table_messages(included_articles))
 
     return messages
 

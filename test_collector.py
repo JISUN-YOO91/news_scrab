@@ -255,11 +255,16 @@ class TestStorageAndKakao(unittest.TestCase):
                 press_names=["한겨레", "JTBC", "중앙일보", "경향신문"],
                 date_str="2026-11-29",
             )
-            self.assertEqual(len(messages), 3)  # 헤더 1 + 국내 1 + 해외(북미) 1
+            self.assertEqual(len(messages), 4)  # 헤더 1 + 국내 1 + 해외(북미) 1 + 마지막 요약표 1
             for msg in messages:
                 self.assertLessEqual(len(msg.text), MAX_TEXT_LENGTH)
             self.assertIn("https://n.news.naver.com/article/028/000010", messages[1].text)
             self.assertNotIn("…", messages[1].text)
+            self.assertEqual(messages[-1].label, "요약표")
+            self.assertIn("지역 | 분야 | 건수", messages[-1].text)
+            self.assertIn("국내 | 사회 | 1건", messages[-1].text)
+            self.assertIn("북미 | 사회 | 1건", messages[-1].text)
+            self.assertIn("합계: 총 2건", messages[-1].text)
 
     def test_kakao_token_auto_refresh_on_401(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

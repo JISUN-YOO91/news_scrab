@@ -259,7 +259,8 @@ def run_news_search(
 def render_kakao_chat_preview(messages: list[Any], target_desc: str, summary_method: str) -> None:
     bubbles: list[str] = []
     for idx, msg in enumerate(messages):
-        bg = "#fee500" if idx == 0 else "#ffffff"
+        is_special = idx == 0 or msg.label.startswith("요약표")
+        bg = "#fee500" if is_special else "#ffffff"
         safe_text = html.escape(msg.text).replace("\n", "<br>")
         safe_url = html.escape(msg.url)
         safe_btn = html.escape(msg.button_title)

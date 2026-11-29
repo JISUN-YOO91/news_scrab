@@ -1186,7 +1186,7 @@
       $("kakaoPreviewSub").textContent = `대상: ${modeText} · 총 ${msgs.length}개 말풍선 · ${state.summaryMethod}`;
       body.innerHTML = msgs
         .map((m, idx) => {
-          const isHeader = idx === 0;
+          const isHeader = idx === 0 || (m.label || "").startsWith("요약표");
           return `
             <div class="kakao-bubble ${isHeader ? "header-bubble" : ""}">
               <div class="kakao-bubble-top">
