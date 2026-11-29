@@ -285,8 +285,8 @@ def build_summary_table_messages(
             KakaoMessagePayload(
                 label="요약표" if total_chunks == 1 else f"요약표 ({idx}/{total_chunks})",
                 text=text,
-                url="",
-                button_title="",
+                url="https://news.naver.com",
+                button_title="네이버 뉴스",
             )
         )
     return payloads
@@ -320,8 +320,8 @@ def build_kakao_messages(
         KakaoMessagePayload(
             label="헤더",
             text=header_text,
-            url="",
-            button_title="",
+            url="https://news.naver.com",
+            button_title="네이버 뉴스",
         )
     ]
 

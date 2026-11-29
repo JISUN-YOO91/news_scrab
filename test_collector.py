@@ -21,6 +21,7 @@ from kakao_notifier import (
     KAKAO_MEMO_CUSTOM_SEND_URL,
     MAX_TEXT_LENGTH,
     KakaoFriend,
+    KakaoMessagePayload,
     KakaoNotifier,
     build_kakao_messages,
     format_article_card,
@@ -267,8 +268,7 @@ class TestStorageAndKakao(unittest.TestCase):
             self.assertIn("지역 | 분야 | 건수", messages[-1].text)
             self.assertIn("국내 | 사회 | 1건", messages[-1].text)
             self.assertIn("북미 | 사회 | 1건", messages[-1].text)
-            self.assertEqual(messages[-1].url, "")
-            self.assertEqual(messages[-1].button_title, "")
+            self.assertEqual(messages[-1].button_title, "네이버 뉴스")
 
     def test_kakao_token_auto_refresh_on_401(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -586,23 +586,12 @@ class TestWebHelpers(unittest.TestCase):
             plain_template_id=139424,
             session=mock_session,
         )
-        plain_card = build_kakao_messages(
-            [
-                NewsArticle(
-                    "2026-11-30 06:30:00",
-                    "헌법",
-                    "테스트 기사",
-                    "요약",
-                    "2026-11-30 05:00:00",
-                    "https://www.hani.co.kr/1",
-                    "https://n.news.naver.com/mnews/article/028/1",
-                    press="한겨레",
-                    category="정치",
-                )
-            ],
-            topic_label="중2_사회 2주차",
-            press_names=["한겨레"],
-        )[-1]  # 마지막 요약표 카드
+        plain_card = KakaoMessagePayload(
+            label="요약표",
+            text="[📊 기사 요약표 (총 1건)]\n지역 | 분야 | 건수\n국내 | 정치 | 1건",
+            url="",
+            button_title="",
+        )
 
         notifier.send_single(plain_card)
         self.assertEqual(mock_session.post.call_args.args[0], KAKAO_MEMO_CUSTOM_SEND_URL)
