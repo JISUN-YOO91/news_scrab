@@ -21,9 +21,12 @@ from storage import group_articles_by_region
 KST = timezone(timedelta(hours=9))
 KAKAO_TOKEN_URL = "https://kauth.kakao.com/oauth/token"
 KAKAO_MEMO_SEND_URL = "https://kapi.kakao.com/v2/api/talk/memo/default/send"
+KAKAO_MEMO_CUSTOM_SEND_URL = "https://kapi.kakao.com/v2/api/talk/memo/send"
 KAKAO_FRIENDS_URL = "https://kapi.kakao.com/v1/api/talk/friends"
 KAKAO_FRIENDS_SEND_URL = "https://kapi.kakao.com/v1/api/talk/friends/message/default/send"
+KAKAO_FRIENDS_CUSTOM_SEND_URL = "https://kapi.kakao.com/v1/api/talk/friends/message/send"
 DEFAULT_TOKEN_PATH = Path(__file__).resolve().parent / ".kakao_tokens.json"
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "curriculum_config.json"
 MAX_TEXT_LENGTH = 200
 MAX_FRIENDS_PER_CALL = 5
 VALID_KAKAO_MODES = {"friends", "me", "both"}
@@ -317,8 +320,8 @@ def build_kakao_messages(
         KakaoMessagePayload(
             label="헤더",
             text=header_text,
-            url="https://news.naver.com",
-            button_title="네이버 뉴스",
+            url="",
+            button_title="",
         )
     ]
 
@@ -349,6 +352,7 @@ class KakaoNotifier:
         refresh_token: str = "",
         receiver_uuids: list[str] | None = None,
         receiver_names: list[str] | None = None,
+        plain_template_id: int | None = None,
         token_path: str | Path = DEFAULT_TOKEN_PATH,
         timeout: int = 10,
         session: requests.Session | None = None,
@@ -358,6 +362,7 @@ class KakaoNotifier:
         self.token_path = Path(token_path)
         self.timeout = timeout
         self.session = session or requests.Session()
+        self.plain_template_id = self._resolve_plain_template_id(plain_template_id)
 
         saved = self._load_tokens()
         self.access_token = (access_token or saved.get("access_token", "")).strip()
@@ -371,6 +376,23 @@ class KakaoNotifier:
 
         self.receiver_uuids: list[str] = [str(u).strip() for u in raw_uuids if str(u).strip()]
         self.receiver_names: list[str] = [str(n).strip() for n in raw_names if str(n).strip()]
+
+    @staticmethod
+    def _resolve_plain_template_id(explicit: int | None) -> int | None:
+        if explicit is not None:
+            return int(explicit)
+        env_val = os.getenv("KAKAO_PLAIN_TEMPLATE_ID", "").strip()
+        if env_val.isdigit():
+            return int(env_val)
+        if DEFAULT_CONFIG_PATH.exists():
+            try:
+                cfg = json.loads(DEFAULT_CONFIG_PATH.read_text(encoding="utf-8"))
+                tid = cfg.get("kakao", {}).get("plain_template_id")
+                if tid is not None and str(tid).strip().isdigit():
+                    return int(str(tid).strip())
+            except (OSError, ValueError):
+                pass
+        return None
 
     @property
     def is_configured(self) -> bool:
@@ -517,8 +539,19 @@ class KakaoNotifier:
             )
         return friends
 
+    def _use_plain_custom_template(self, message: KakaoMessagePayload) -> bool:
+        return bool(self.plain_template_id and not message.url and not message.button_title)
+
     def send_single(self, message: KakaoMessagePayload) -> None:
-        """'나와의 채팅'으로 메시지 1건을 전송한다."""
+        """'나와의 채팅'으로 메시지 1건을 전송한다. (버튼 없는 카드 + 커스텀 템플릿 ID 있으면 커스텀 전송)"""
+        if self._use_plain_custom_template(message):
+            data = {
+                "template_id": str(self.plain_template_id),
+                "template_args": json.dumps({"BODY": message.text}, ensure_ascii=False),
+            }
+            self._request_with_refresh("POST", KAKAO_MEMO_CUSTOM_SEND_URL, data=data)
+            return
+
         data = {
             "template_object": json.dumps(
                 message.to_template_object(),
@@ -540,14 +573,26 @@ class KakaoNotifier:
                 "먼저 `python kakao_auth.py --select-friends`를 실행해 친구를 선택해 주세요."
             )
 
-        template_json = json.dumps(message.to_template_object(), ensure_ascii=False)
+        use_custom = self._use_plain_custom_template(message)
+        if use_custom:
+            url = KAKAO_FRIENDS_CUSTOM_SEND_URL
+            body_fields = {
+                "template_id": str(self.plain_template_id),
+                "template_args": json.dumps({"BODY": message.text}, ensure_ascii=False),
+            }
+        else:
+            url = KAKAO_FRIENDS_SEND_URL
+            body_fields = {
+                "template_object": json.dumps(
+                    message.to_template_object(),
+                    ensure_ascii=False,
+                )
+            }
+
         for idx in range(0, len(targets), MAX_FRIENDS_PER_CALL):
             chunk = targets[idx : idx + MAX_FRIENDS_PER_CALL]
-            data = {
-                "receiver_uuids": json.dumps(chunk),
-                "template_object": template_json,
-            }
-            self._request_with_refresh("POST", KAKAO_FRIENDS_SEND_URL, data=data)
+            data = {"receiver_uuids": json.dumps(chunk), **body_fields}
+            self._request_with_refresh("POST", url, data=data)
 
     def send_digest(
         self,

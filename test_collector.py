@@ -15,8 +15,10 @@ from openpyxl import load_workbook
 from classifier import DOMESTIC_SCOPE, OVERSEAS_SCOPE, classify_category, classify_region
 from curriculum import DEFAULT_CONFIG_PATH, get_active_week_plan, load_config
 from kakao_notifier import (
+    KAKAO_FRIENDS_CUSTOM_SEND_URL,
     KAKAO_FRIENDS_SEND_URL,
     KAKAO_FRIENDS_URL,
+    KAKAO_MEMO_CUSTOM_SEND_URL,
     MAX_TEXT_LENGTH,
     KakaoFriend,
     KakaoNotifier,
@@ -571,6 +573,44 @@ class TestWebHelpers(unittest.TestCase):
         self.assertTrue(warned_d1)
         self.assertEqual(left_d1, 1)
         mock_session.post.assert_called_once()
+
+    def test_custom_plain_template_dispatch(self) -> None:
+        mock_resp = MagicMock(status_code=200, text='{"result_code":0}')
+        mock_session = MagicMock()
+        mock_session.post.return_value = mock_resp
+
+        notifier = KakaoNotifier(
+            rest_api_key="k",
+            access_token="valid",
+            receiver_uuids=["u1"],
+            plain_template_id=139424,
+            session=mock_session,
+        )
+        plain_card = build_kakao_messages(
+            [
+                NewsArticle(
+                    "2026-11-30 06:30:00",
+                    "헌법",
+                    "테스트 기사",
+                    "요약",
+                    "2026-11-30 05:00:00",
+                    "https://www.hani.co.kr/1",
+                    "https://n.news.naver.com/mnews/article/028/1",
+                    press="한겨레",
+                    category="정치",
+                )
+            ],
+            topic_label="중2_사회 2주차",
+            press_names=["한겨레"],
+        )[-1]  # 마지막 요약표 카드
+
+        notifier.send_single(plain_card)
+        self.assertEqual(mock_session.post.call_args.args[0], KAKAO_MEMO_CUSTOM_SEND_URL)
+        self.assertEqual(mock_session.post.call_args.kwargs["data"]["template_id"], "139424")
+
+        notifier.send_to_friends(plain_card)
+        self.assertEqual(mock_session.post.call_args.args[0], KAKAO_FRIENDS_CUSTOM_SEND_URL)
+        self.assertEqual(mock_session.post.call_args.kwargs["data"]["template_id"], "139424")
 
 
 if __name__ == "__main__":

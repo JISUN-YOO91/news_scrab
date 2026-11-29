@@ -18,6 +18,7 @@
     "mode": "friends",
     "max_domestic": 3,
     "max_per_overseas_region": 2,
+    "plain_template_id": 139424,
     "refresh_token_issued_at": "2026-11-29",
     "refresh_token_ttl_days": 60,
     "warn_before_expiry_days": 1
