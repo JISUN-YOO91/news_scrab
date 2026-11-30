@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-11-30 21:26:09",
-  "count": 9,
+  "updated_at": "2026-12-01 07:00:22",
+  "count": 15,
   "entries": [
     {
       "sent_at": "2026-11-30 21:26:09",
@@ -100,6 +100,72 @@
       "description": "사우디를 비롯해 아랍에미리트(UAE) 등 중동 국가와 나이지리아·소말리아 등 아프리카 국가, 말레이시아... 한국에선 헌법재판소가 ‘인간의 존엄에 반하는 잔혹하고 비이성적이고 목적 달성에 필요한 정도를 넘는...",
       "category": "국제·외교",
       "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-01 07:00:22",
+      "key": "https://www.joongang.co.kr/article/25483388",
+      "link": "https://n.news.naver.com/mnews/article/025/0003569095?sid=100",
+      "originallink": "https://www.joongang.co.kr/article/25483388",
+      "title": "법관회의 열린 날…범여권 5당 “조희대 탄핵” 맞불 연대",
+      "summary": "범여권 5당은 이날 오후 ‘조희대 대법원장 탄핵소추 제정당 공동추진단’ 첫 회의를 열었다.",
+      "description": "김 의원도 “탄핵소추안을 통해 우리가 묻고자 하는 것은 국민 주권과 국민의 기본권, 법치주의와 권력 분립이라는 헌법적 가치에 대한 대법원장의 책임”이라며 “헌법이 법관의 독립을 보장하는 동시에 국회에...",
+      "category": "정치",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-01 07:00:22",
+      "key": "https://www.hani.co.kr/arti/politics/politics_general/1289856.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002834706?sid=100",
+      "originallink": "https://www.hani.co.kr/arti/politics/politics_general/1289856.html",
+      "title": "민주, 법관대표회의 향해 “국민보다 조희대 안위 선택”",
+      "summary": "조국혁신당도 논평을 내어 “조 대법원장을 옹위하기 위한 이번 성명은 사법부 퇴행의 씁쓸한 증거로 역사에 박제될 것”이라고 했다.",
+      "description": "더불어민주당이 30일 조희대 대법원장 탄핵 추진을 비판하는 입장을 발표한 전국법관대표회의를 향해 “국민의 기본권을 지켜야 할 사법부가 엉뚱하게 조희대를 지키겠다고 나섰다”고 비판했다. 박성준 민주당...",
+      "category": "정치",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-01 07:00:22",
+      "key": "https://www.hani.co.kr/arti/opinion/editorial/1289851.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002834701?sid=110",
+      "originallink": "https://www.hani.co.kr/arti/opinion/editorial/1289851.html",
+      "title": "[사설] 사법부 자성 빠진 법관대표회의, 실망스럽다",
+      "summary": "정작 국민이 듣기를 바라는 사법부 불신에 대한 반성과 성찰의 목소리는 공식 의견으로 채택되지 않아 대단히 실망스럽다.",
+      "description": "각급 법원 대표 판사들은 이날 사법연수원에서 열린 전국법관대표회의에서 ‘사법부 독립’ 관련 안건을 채택한 뒤, “탄핵 제도가 법치주의와 삼권분립을 위협하는 도구로 사용될 수 있음을 깊이 우려한다”는 의견을...",
+      "category": "오피니언",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-01 07:00:22",
+      "key": "https://www.hani.co.kr/arti/international/international_general/1289867.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002834717?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/international_general/1289867.html",
+      "title": "폴란드 대통령, 낙태 완화 법안 거부권…총리 “여성 권리 공격” 반발",
+      "summary": "지난달 20일 도날트 투스크 총리가 이끄는 중도 연립정부 주도로 폴란드 의회가 가결한 낙태 규제 완화 조치가 대통령의 문턱을",
+      "description": "가톨릭 색채가 짙은 폴란드는 2020년 보수 정권 시절 헌법재판소가 태아 기형에 따른 낙태를 위헌으로 결정하면서, 성폭행·근친상간에 의한 임신이나 산모의 생명·건강이 위태로운 경우를 제외하고는 낙태를 전면...",
+      "category": "국제·외교",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-01 07:00:22",
+      "key": "https://www.joongang.co.kr/article/25483418",
+      "link": "https://n.news.naver.com/mnews/article/025/0003569121?sid=102",
+      "originallink": "https://www.joongang.co.kr/article/25483418",
+      "title": "국어·국사로 공무원 뽑는 한국…보고서·이메일 써보라는 영국",
+      "summary": "반면 한국의 국가직 7급 재경직 공무원이 되려면 영어·한국사 검정시험",
+      "description": "반면 한국의 국가직 7급 재경직 공무원이 되려면 영어·한국사 검정시험, 인사혁신처 공직적격성평가(PSAT·언어논리와 자료해석, 상황판단 능력 측정시험)를 통과한 뒤 헌법·행정법·경제학·회계학 등 4개 과목의...",
+      "category": "사회",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-01 07:00:22",
+      "key": "https://www.hani.co.kr/arti/international/international_general/1289866.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002834716?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/international_general/1289866.html",
+      "title": "‘메이드 인 방글라’ 그 옷 뒤엔 값싼 노동의 눈물",
+      "summary": "유니클로·자라·H&M “생활임금 주겠다” 약속 안 지켜 임금 올려달라 파업하자 3388억원 주문 타국으로 옮겨",
+      "description": "업계 관계자들은 임금 상승과 정치적 불확실성 등으로 방글라데시 의류 산업의 가격 경쟁력이 약화됐고, 글로벌 패션 기업들은 공급처를 인도·베트남·캄보디아 등으로 다변화하고 있다고 전했다. 이에 최저임금위...",
+      "category": "국제·외교",
+      "press": "한겨레"
     }
   ]
 }
