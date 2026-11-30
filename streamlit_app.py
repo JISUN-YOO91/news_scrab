@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 from datetime import date, datetime, timedelta, timezone
 import html
+import importlib
 import io
 import json
 import logging
@@ -19,7 +20,15 @@ import streamlit as st
 
 from classifier import OVERSEAS_REGIONS
 from collector import supplement_overseas_regions
-from curriculum import DEFAULT_CONFIG_PATH, DIRECT_INPUT_PROFILE, get_active_week_plan, load_config
+import curriculum as _curriculum_mod
+
+if not hasattr(_curriculum_mod, "DIRECT_INPUT_PROFILE"):
+    _curriculum_mod = importlib.reload(_curriculum_mod)
+
+DEFAULT_CONFIG_PATH = _curriculum_mod.DEFAULT_CONFIG_PATH
+DIRECT_INPUT_PROFILE = getattr(_curriculum_mod, "DIRECT_INPUT_PROFILE", "직접 입력")
+get_active_week_plan = _curriculum_mod.get_active_week_plan
+load_config = _curriculum_mod.load_config
 from kakao_notifier import (
     DEFAULT_TOKEN_PATH,
     KakaoNotifier,
