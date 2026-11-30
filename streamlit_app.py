@@ -360,69 +360,42 @@ def main() -> None:
 
             def _add_keyword_from_draft() -> None:
                 raw = str(st.session_state.get("kw_draft_input", ""))
+                updated = list(st.session_state.get("direct_keywords", []))
                 for tok in raw.split(","):
                     word = tok.strip()
-                    if word and word not in st.session_state["direct_keywords"]:
-                        st.session_state["direct_keywords"].append(word)
+                    if word and word not in updated:
+                        updated.append(word)
+                st.session_state["direct_keywords"] = updated
+                st.session_state["direct_keywords_pills"] = list(updated)
                 st.session_state["kw_draft_input"] = ""
 
-            def _remove_keyword(word_to_remove: str) -> None:
-                st.session_state["direct_keywords"] = [
-                    w for w in st.session_state["direct_keywords"] if w != word_to_remove
-                ]
-
-            def _clear_keywords() -> None:
-                st.session_state["direct_keywords"] = []
-                st.session_state["kw_draft_input"] = ""
+            def _sync_keywords_from_pills() -> None:
+                st.session_state["direct_keywords"] = list(
+                    st.session_state.get("direct_keywords_pills", [])
+                )
 
             with c2:
                 st.selectbox("커리큘럼 주차", ["직접 입력 모드 (주차 미사용)"], index=0, disabled=True)
             week_override = None
             with c3:
-                in_col, add_col = st.columns([3.2, 1.0], vertical_alignment="bottom")
-                with in_col:
-                    st.text_input(
-                        "키워드 입력 (단어 입력 후 Enter / 모바일 완료·다음)",
-                        key="kw_draft_input",
-                        placeholder="예: 반도체 입력 후 엔터 → 계속 추가",
-                        on_change=_add_keyword_from_draft,
-                    )
-                with add_col:
-                    st.button(
-                        "+ 추가",
-                        use_container_width=True,
-                        on_click=_add_keyword_from_draft,
+                st.text_input(
+                    "키워드 입력",
+                    key="kw_draft_input",
+                    placeholder="키워드 입력 후 Enter",
+                    on_change=_add_keyword_from_draft,
+                )
+                added_kws: list[str] = st.session_state["direct_keywords"]
+                if added_kws:
+                    st.session_state["direct_keywords_pills"] = list(added_kws)
+                    st.multiselect(
+                        "추가된 키워드",
+                        options=added_kws,
+                        key="direct_keywords_pills",
+                        on_change=_sync_keywords_from_pills,
+                        label_visibility="collapsed",
                     )
                 keyword_mode = "replace"
                 raw_keywords = ""
-
-            added_kws: list[str] = st.session_state["direct_keywords"]
-            if added_kws:
-                st.caption("추가된 검색 키워드 (누르면 삭제):")
-                cols_per_row = 5
-                for start_i in range(0, len(added_kws), cols_per_row):
-                    row_words = added_kws[start_i : start_i + cols_per_row]
-                    tag_cols = st.columns(cols_per_row + 1)
-                    for idx_in_row, word in enumerate(row_words):
-                        tag_cols[idx_in_row].button(
-                            f"#{word} ✕",
-                            key=f"rm_kw_{start_i + idx_in_row}_{word}",
-                            on_click=_remove_keyword,
-                            args=(word,),
-                            use_container_width=True,
-                        )
-                    if start_i + cols_per_row >= len(added_kws):
-                        tag_cols[-1].button(
-                            "전체 지우기",
-                            key="clear_all_direct_kws",
-                            on_click=_clear_keywords,
-                            use_container_width=True,
-                        )
-            else:
-                st.caption(
-                    f"✏️ 단어를 하나씩 입력하고 **Enter(모바일: 다음/완료)**를 누르면 아래에 키워드가 차곡차곡 추가됩니다. "
-                    f"*(매일 오전 6시 30분 자동 발송은 **{plan_now.topic_label}** 기준 유지)*"
-                )
         else:
             weeks = profiles[selected_profile].get("weeks", [])
             week_options = ["자동 (이번 주)"] + [f"{w['week']}주차 · {w['title']}" for w in weeks]
