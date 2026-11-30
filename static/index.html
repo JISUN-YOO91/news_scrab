@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>네이버 뉴스 자동 수집 &amp; 카카오톡 브리핑</title>
+  <title>뉴스 검색</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -656,8 +656,7 @@
   <header class="topbar">
     <div class="brand">
       <div>
-        <h1>📰 네이버 뉴스 브리핑 &amp; 카카오톡 전송기</h1>
-        <div class="brand-sub">지정 언론사 · 주간 사회 커리큘럼 · 국내/해외 5권역 분류</div>
+        <h1>📰 뉴스 검색</h1>
       </div>
     </div>
     <div class="topbar-right">
@@ -789,6 +788,7 @@
           <button type="button" class="tab-btn active" data-filter="ALL">전체 <span class="cnt" id="cnt-ALL">0</span></button>
           <button type="button" class="tab-btn" data-filter="국내">국내 <span class="cnt" id="cnt-국내">0</span></button>
           <button type="button" class="tab-btn" data-filter="북미">해외·북미 <span class="cnt" id="cnt-북미">0</span></button>
+          <button type="button" class="tab-btn" data-filter="남미">해외·남미 <span class="cnt" id="cnt-남미">0</span></button>
           <button type="button" class="tab-btn" data-filter="동북아">해외·동북아 <span class="cnt" id="cnt-동북아">0</span></button>
           <button type="button" class="tab-btn" data-filter="중동">해외·중동 <span class="cnt" id="cnt-중동">0</span></button>
           <button type="button" class="tab-btn" data-filter="유럽">해외·유럽 <span class="cnt" id="cnt-유럽">0</span></button>
@@ -847,7 +847,7 @@
 
   <script>
     const CORE_PRESS = ["한겨레", "JTBC", "중앙일보", "경향신문"];
-    const OVERSEAS_REGIONS = ["북미", "동북아", "중동", "유럽", "동남아"];
+    const OVERSEAS_REGIONS = ["북미", "남미", "동북아", "중동", "유럽", "동남아"];
 
     const state = {
       config: null,
@@ -1091,7 +1091,7 @@
 
     function updateTabCounts() {
       const arts = state.articles;
-      const counts = { ALL: arts.length, 국내: 0, 북미: 0, 동북아: 0, 중동: 0, 유럽: 0, 동남아: 0 };
+      const counts = { ALL: arts.length, 국내: 0, 북미: 0, 남미: 0, 동북아: 0, 중동: 0, 유럽: 0, 동남아: 0 };
       arts.forEach((a) => {
         if (a.scope === "해외" && counts[a.region] !== undefined) {
           counts[a.region] += 1;

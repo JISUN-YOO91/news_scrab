@@ -18,7 +18,11 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 import streamlit as st
 
-from classifier import OVERSEAS_REGIONS
+import classifier as _classifier_mod
+if "남미" not in _classifier_mod.OVERSEAS_REGIONS:
+    _classifier_mod = importlib.reload(_classifier_mod)
+OVERSEAS_REGIONS = _classifier_mod.OVERSEAS_REGIONS
+
 from collector import supplement_overseas_regions
 import curriculum as _curriculum_mod
 
@@ -53,7 +57,7 @@ KST = timezone(timedelta(hours=9))
 logger = logging.getLogger("streamlit_news")
 
 st.set_page_config(
-    page_title="네이버 뉴스 브리핑 & 카카오톡 전송기",
+    page_title="뉴스 검색",
     page_icon="📰",
     layout="wide",
 )
@@ -323,8 +327,7 @@ def main() -> None:
     notifier = make_kakao_notifier()
     friend_names = ", ".join(notifier.receiver_names)
 
-    st.title("📰 네이버 뉴스 브리핑 & 카카오톡 전송기")
-    st.caption("지정 언론사(한겨레·JTBC·중앙일보·경향신문) · 주간 사회 커리큘럼 · 국내/해외 5권역 · 원문 핵심 한 문장 요약")
+    st.title("📰 뉴스 검색")
 
     # 상단 상태 표시
     status_cols = st.columns([2, 2, 1])
@@ -538,11 +541,11 @@ def main() -> None:
 
     with left_col:
         st.subheader(f"수집 결과: {search_data['topic_label']} ({len(articles)}건)")
-        m_cols = st.columns(7)
+        m_cols = st.columns(2 + len(OVERSEAS_REGIONS))
         m_cols[0].metric("전체", len(articles))
         m_cols[1].metric("국내", len(domestic))
         for i, region in enumerate(OVERSEAS_REGIONS, start=2):
-            m_cols[i].metric(region, len(overseas[region]))
+            m_cols[i].metric(region, len(overseas.get(region, [])))
 
         # 파일 다운로드 버튼 (오늘 검색 결과 + 누적 분석용 아카이브)
         archive_store = NewsArchiveStore()
@@ -580,7 +583,7 @@ def main() -> None:
 
         region_filter = st.radio(
             "권역 필터",
-            ["전체", "국내", "북미", "동북아", "중동", "유럽", "동남아"],
+            ["전체", "국내", *OVERSEAS_REGIONS],
             horizontal=True,
             label_visibility="collapsed",
         )
