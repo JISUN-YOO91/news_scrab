@@ -20,7 +20,7 @@ import uvicorn
 
 from classifier import DOMESTIC_SCOPE, OVERSEAS_REGIONS, OVERSEAS_SCOPE
 from collector import supplement_overseas_regions
-from curriculum import DEFAULT_CONFIG_PATH, get_active_week_plan, load_config, save_config
+from curriculum import DEFAULT_CONFIG_PATH, DIRECT_INPUT_PROFILE, get_active_week_plan, load_config, save_config
 from kakao_notifier import (
     DEFAULT_TOKEN_PATH,
     KakaoMessagePayload,
@@ -229,7 +229,7 @@ def execute_search_pipeline(req: SearchRequest) -> dict[str, Any]:
     config = load_config(DEFAULT_CONFIG_PATH)
 
     if req.save_config_changes:
-        if req.profile:
+        if req.profile and req.profile != DIRECT_INPUT_PROFILE:
             config["active_profile"] = req.profile
         config["week_override"] = req.week
         config["custom_keywords"] = [k.strip() for k in req.custom_keywords if k.strip()]
@@ -550,7 +550,7 @@ def get_config_api() -> dict[str, Any]:
 def update_config_api(req: ConfigUpdateRequest) -> dict[str, Any]:
     config = load_config(DEFAULT_CONFIG_PATH)
 
-    if req.active_profile is not None:
+    if req.active_profile is not None and req.active_profile != DIRECT_INPUT_PROFILE:
         if req.active_profile not in config.get("profiles", {}):
             raise HTTPException(status_code=400, detail="존재하지 않는 프로필입니다.")
         config["active_profile"] = req.active_profile

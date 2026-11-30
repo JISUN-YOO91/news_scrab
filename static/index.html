@@ -927,21 +927,38 @@
       const cfg = state.config;
       const profileSelect = $("profileSelect");
       profileSelect.innerHTML = "";
+
+      const directOpt = document.createElement("option");
+      directOpt.value = "직접 입력";
+      directOpt.textContent = "직접 입력";
+      directOpt.selected = true;
+      profileSelect.appendChild(directOpt);
+
       Object.entries(cfg.profiles).forEach(([name, info]) => {
         const opt = document.createElement("option");
         opt.value = name;
         opt.textContent = name;
-        if (name === cfg.active_profile) opt.selected = true;
         profileSelect.appendChild(opt);
       });
-      populateWeeksForProfile(cfg.active_profile, cfg.week_override);
+      populateWeeksForProfile("직접 입력", null);
     }
 
     function populateWeeksForProfile(profileName, selectedWeekOverride) {
-      const profile = state.config.profiles[profileName];
       const weekSelect = $("weekSelect");
       weekSelect.innerHTML = "";
 
+      if (profileName === "직접 입력") {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "직접 입력 모드 (주차 미사용)";
+        weekSelect.appendChild(opt);
+        weekSelect.disabled = true;
+        updateCurriculumBanner();
+        return;
+      }
+
+      weekSelect.disabled = false;
+      const profile = state.config.profiles[profileName];
       const autoOpt = document.createElement("option");
       autoOpt.value = "";
       autoOpt.textContent = `자동 (이번 주: ${state.config.active_week.week_number}주차)`;
@@ -960,6 +977,13 @@
 
     function updateCurriculumBanner() {
       const profileName = $("profileSelect").value;
+      if (profileName === "직접 입력") {
+        $("curriculumBanner").innerHTML = `
+          <strong>✏️ 직접 입력 모드</strong>
+          <span style="color:#475569;">원하는 키워드를 입력하고 [뉴스 검색]을 눌러주세요. (매일 자동 발송은 <b>${escapeHtml(state.config.active_week.topic_label)}</b> 기준 유지)</span>
+        `;
+        return;
+      }
       const profile = state.config.profiles[profileName];
       if (!profile) return;
       const weekVal = $("weekSelect").value;

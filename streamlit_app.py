@@ -19,7 +19,7 @@ import streamlit as st
 
 from classifier import OVERSEAS_REGIONS
 from collector import supplement_overseas_regions
-from curriculum import DEFAULT_CONFIG_PATH, get_active_week_plan, load_config
+from curriculum import DEFAULT_CONFIG_PATH, DIRECT_INPUT_PROFILE, get_active_week_plan, load_config
 from kakao_notifier import (
     DEFAULT_TOKEN_PATH,
     KakaoNotifier,
@@ -337,42 +337,54 @@ def main() -> None:
     with st.container(border=True):
         c1, c2, c3 = st.columns([1.2, 1.4, 2.4])
         profiles = config.get("profiles", {})
-        profile_names = list(profiles.keys())
-        default_profile_idx = (
-            profile_names.index(config.get("active_profile", profile_names[0]))
-            if config.get("active_profile") in profile_names
-            else 0
-        )
+        profile_names = [DIRECT_INPUT_PROFILE] + list(profiles.keys())
         with c1:
-            selected_profile = st.selectbox("학년 / 주제 프로필", profile_names, index=default_profile_idx)
+            selected_profile = st.selectbox("학년 / 주제 프로필", profile_names, index=0)
 
-        weeks = profiles[selected_profile].get("weeks", [])
-        week_options = ["자동 (이번 주)"] + [f"{w['week']}주차 · {w['title']}" for w in weeks]
-        with c2:
-            selected_week_label = st.selectbox("커리큘럼 주차", week_options, index=0)
-        week_override = None if selected_week_label.startswith("자동") else int(selected_week_label.split("주차")[0])
-
-        preview_plan = get_active_week_plan(config, profile_override=selected_profile, week_override=week_override)
-        with c3:
-            kw_col1, kw_col2 = st.columns([2.2, 1.1])
-            with kw_col1:
+        is_direct_mode = selected_profile == DIRECT_INPUT_PROFILE
+        if is_direct_mode:
+            with c2:
+                st.selectbox("커리큘럼 주차", ["직접 입력 모드 (주차 미사용)"], index=0, disabled=True)
+            week_override = None
+            with c3:
                 raw_keywords = st.text_input(
                     "뉴스 키워드 직접 입력 (쉼표로 구분)",
                     value=", ".join(config.get("custom_keywords", [])),
-                    placeholder="비워두면 이번 주 커리큘럼 키워드 사용",
+                    placeholder="예: 반도체, 환율, 기후위기 (원하는 키워드 입력 후 검색)",
                 )
-            with kw_col2:
-                keyword_mode_label = st.radio(
-                    "키워드 적용",
-                    ["주제+추가", "입력만"],
-                    horizontal=True,
-                )
-                keyword_mode = "replace" if keyword_mode_label == "입력만" else "append"
+                keyword_mode = "replace"
+            st.caption(
+                f"✏️ **직접 입력 모드**: 입력한 키워드로만 검색합니다. "
+                f"*(매일 오전 6시 30분 자동 발송은 **{plan_now.topic_label}** 기준으로 유지됩니다.)*"
+            )
+        else:
+            weeks = profiles[selected_profile].get("weeks", [])
+            week_options = ["자동 (이번 주)"] + [f"{w['week']}주차 · {w['title']}" for w in weeks]
+            with c2:
+                selected_week_label = st.selectbox("커리큘럼 주차", week_options, index=0)
+            week_override = None if selected_week_label.startswith("자동") else int(selected_week_label.split("주차")[0])
 
-        st.caption(
-            f"📚 **{preview_plan.topic_label}** 기본 키워드: "
-            + " · ".join(f"`#{k}`" for k in preview_plan.curriculum_keywords)
-        )
+            preview_plan = get_active_week_plan(config, profile_override=selected_profile, week_override=week_override)
+            with c3:
+                kw_col1, kw_col2 = st.columns([2.2, 1.1])
+                with kw_col1:
+                    raw_keywords = st.text_input(
+                        "추가 키워드 입력 (선택 · 쉼표 구분)",
+                        value="",
+                        placeholder="비워두면 이번 주 커리큘럼 키워드 사용",
+                    )
+                with kw_col2:
+                    keyword_mode_label = st.radio(
+                        "키워드 적용",
+                        ["주제+추가", "입력만"],
+                        horizontal=True,
+                    )
+                    keyword_mode = "replace" if keyword_mode_label == "입력만" else "append"
+
+            st.caption(
+                f"📚 **{preview_plan.topic_label}** 기본 키워드: "
+                + " · ".join(f"`#{k}`" for k in preview_plan.curriculum_keywords)
+            )
 
         d1, d2, d3 = st.columns([1.2, 1.4, 2.4])
         now_kst = datetime.now(KST)
@@ -451,23 +463,26 @@ def main() -> None:
 
     if search_clicked:
         custom_kws = [k.strip() for k in raw_keywords.split(",") if k.strip()]
-        with st.spinner("지정 언론사 뉴스를 수집하고 원문 핵심 한 문장을 요약하는 중입니다..."):
-            try:
-                result = run_news_search(
-                    config=config,
-                    profile=selected_profile,
-                    week_override=week_override,
-                    custom_keywords=custom_kws,
-                    keyword_mode=keyword_mode,
-                    press_list=selected_press,
-                    hours=hours_val,
-                    date_from=date_from_val.isoformat() if date_from_val else None,
-                    date_to=date_to_val.isoformat() if date_to_val else None,
-                )
-                st.session_state["search_data"] = result
-                st.session_state["selected_article_keys"] = set(result["selected_keys"])
-            except Exception as exc:  # noqa: BLE001
-                st.error(f"검색 중 오류가 발생했습니다: {exc}")
+        if selected_profile == DIRECT_INPUT_PROFILE and not custom_kws:
+            st.warning("직접 입력 모드입니다. 검색할 키워드를 1개 이상 입력한 뒤 **[🔍 뉴스 검색]**을 눌러주세요.")
+        else:
+            with st.spinner("지정 언론사 뉴스를 수집하고 원문 핵심 한 문장을 요약하는 중입니다..."):
+                try:
+                    result = run_news_search(
+                        config=config,
+                        profile=selected_profile,
+                        week_override=week_override,
+                        custom_keywords=custom_kws,
+                        keyword_mode=keyword_mode,
+                        press_list=selected_press,
+                        hours=hours_val,
+                        date_from=date_from_val.isoformat() if date_from_val else None,
+                        date_to=date_to_val.isoformat() if date_to_val else None,
+                    )
+                    st.session_state["search_data"] = result
+                    st.session_state["selected_article_keys"] = set(result["selected_keys"])
+                except Exception as exc:  # noqa: BLE001
+                    st.error(f"검색 중 오류가 발생했습니다: {exc}")
 
     search_data = st.session_state.get("search_data")
     if not search_data:

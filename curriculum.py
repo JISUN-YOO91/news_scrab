@@ -10,6 +10,7 @@ from typing import Any
 
 KST = timezone(timedelta(hours=9))
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "curriculum_config.json"
+DIRECT_INPUT_PROFILE = "직접 입력"
 
 
 @dataclass
@@ -28,6 +29,8 @@ class ActiveWeekPlan:
 
     @property
     def topic_label(self) -> str:
+        if self.profile_name == DIRECT_INPUT_PROFILE:
+            return f"직접 입력: {self.topic_title}"
         return f"{self.profile_name} {self.week_number}주차: {self.topic_title}"
 
 
@@ -57,6 +60,27 @@ def get_active_week_plan(
     """오늘 날짜(또는 지정 주차)를 기준으로 이번 주 주제와 키워드를 계산한다."""
     profiles = config.get("profiles", {})
     profile_name = profile_override or config.get("active_profile", "중2_사회")
+
+    if profile_name == DIRECT_INPUT_PROFILE:
+        entered = [k.strip() for k in (cli_keywords or []) if k.strip()]
+        deduped: list[str] = []
+        for kw in entered:
+            if kw not in deduped:
+                deduped.append(kw)
+        if not deduped:
+            raise ValueError("직접 입력 모드에서는 검색할 키워드를 1개 이상 입력해 주세요.")
+        return ActiveWeekPlan(
+            profile_name=DIRECT_INPUT_PROFILE,
+            profile_description="사용자가 직접 입력한 키워드로 검색",
+            week_number=0,
+            total_weeks=0,
+            topic_title=", ".join(deduped),
+            curriculum_keywords=[],
+            custom_keywords=deduped,
+            effective_keywords=deduped,
+            global_theme=deduped[0],
+        )
+
     if profile_name not in profiles:
         available = ", ".join(profiles.keys())
         raise ValueError(f"존재하지 않는 프로필입니다: '{profile_name}' (사용 가능: {available})")
