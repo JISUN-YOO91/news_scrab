@@ -693,17 +693,18 @@
         <!-- 키워드 직접 입력 -->
         <div class="field col-6">
           <label class="field-label" for="keywordsInput">
-            <span>뉴스 키워드 직접 입력 (쉼표로 구분)</span>
-            <span style="font-weight:500; color:#64748b;">비워두면 이번 주 커리큘럼 키워드 사용</span>
+            <span>뉴스 키워드 입력 (단어 입력 후 Enter로 추가)</span>
+            <span style="font-weight:500; color:#64748b;">추가된 태그를 누르면 삭제됩니다</span>
           </label>
           <div class="inline-row">
             <input
               type="text"
               id="keywordsInput"
-              placeholder="예: 인공지능, 기후위기, 청소년 인권"
-              style="flex:1; min-width:200px;"
+              placeholder="예: 반도체 입력 후 Enter → 다음 단어 입력"
+              style="flex:1; min-width:180px;"
             />
-            <div class="radio-group" title="직접 입력한 키워드를 주간 커리큘럼에 추가할지, 대체할지 선택">
+            <button type="button" class="preset-btn active" id="addKeywordBtn">+ 추가</button>
+            <div class="radio-group" title="커리큘럼 프로필 선택 시 추가 키워드 적용 방식">
               <label>
                 <input type="radio" name="keywordMode" value="append" checked />
                 <span>주제+추가</span>
@@ -714,6 +715,7 @@
               </label>
             </div>
           </div>
+          <div class="chip-wrap" id="keywordTagList" style="margin-top:6px;"></div>
         </div>
 
         <!-- 이번 주 주제 배너 -->
@@ -860,6 +862,7 @@
       kakaoPreview: [],
       summaryMethod: "원문 핵심 요약",
       activeHours: 24,
+      keywords: [],
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1054,11 +1057,39 @@
       $("schedDot").classList.toggle("off", !sched.enabled);
     }
 
+    function renderKeywordTags() {
+      const wrap = $("keywordTagList");
+      wrap.innerHTML = "";
+      state.keywords.forEach((kw) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "press-chip selected";
+        chip.style.background = "#2563eb";
+        chip.style.borderColor = "#2563eb";
+        chip.textContent = `#${kw} ✕`;
+        chip.title = "클릭하면 삭제";
+        chip.addEventListener("click", () => {
+          state.keywords = state.keywords.filter((w) => w !== kw);
+          renderKeywordTags();
+        });
+        wrap.appendChild(chip);
+      });
+    }
+
+    function addKeywordFromInput() {
+      const raw = $("keywordsInput").value || "";
+      raw.split(",").map((s) => s.trim()).filter(Boolean).forEach((word) => {
+        if (!state.keywords.includes(word)) {
+          state.keywords.push(word);
+        }
+      });
+      $("keywordsInput").value = "";
+      renderKeywordTags();
+    }
+
     function getCustomKeywordsFromInput() {
-      return $("keywordsInput")
-        .value.split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
+      addKeywordFromInput();
+      return [...state.keywords];
     }
 
     function getKeywordMode() {
@@ -1073,7 +1104,9 @@
         state.config = await res.json();
 
         state.selectedPress = new Set(state.config.press_filter || CORE_PRESS);
-        $("keywordsInput").value = (state.config.active_week.custom_keywords || []).join(", ");
+        state.keywords = [...(state.config.active_week.custom_keywords || [])];
+        $("keywordsInput").value = "";
+        renderKeywordTags();
         const modeRadio = document.querySelector(
           `input[name="keywordMode"][value="${state.config.custom_keyword_mode || "append"}"]`
         );
@@ -1439,8 +1472,12 @@
     });
 
     $("searchBtn").addEventListener("click", runSearch);
+    $("addKeywordBtn").addEventListener("click", addKeywordFromInput);
     $("keywordsInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runSearch();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addKeywordFromInput();
+      }
     });
     $("saveConfigBtn").addEventListener("click", saveCurrentConfig);
     $("sendKakaoBtn").addEventListener("click", sendKakaoMessages);

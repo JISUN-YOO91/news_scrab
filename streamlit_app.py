@@ -355,20 +355,74 @@ def main() -> None:
 
         is_direct_mode = selected_profile == DIRECT_INPUT_PROFILE
         if is_direct_mode:
+            st.session_state.setdefault("direct_keywords", list(config.get("custom_keywords", [])))
+            st.session_state.setdefault("kw_draft_input", "")
+
+            def _add_keyword_from_draft() -> None:
+                raw = str(st.session_state.get("kw_draft_input", ""))
+                for tok in raw.split(","):
+                    word = tok.strip()
+                    if word and word not in st.session_state["direct_keywords"]:
+                        st.session_state["direct_keywords"].append(word)
+                st.session_state["kw_draft_input"] = ""
+
+            def _remove_keyword(word_to_remove: str) -> None:
+                st.session_state["direct_keywords"] = [
+                    w for w in st.session_state["direct_keywords"] if w != word_to_remove
+                ]
+
+            def _clear_keywords() -> None:
+                st.session_state["direct_keywords"] = []
+                st.session_state["kw_draft_input"] = ""
+
             with c2:
                 st.selectbox("커리큘럼 주차", ["직접 입력 모드 (주차 미사용)"], index=0, disabled=True)
             week_override = None
             with c3:
-                raw_keywords = st.text_input(
-                    "뉴스 키워드 직접 입력 (쉼표로 구분)",
-                    value=", ".join(config.get("custom_keywords", [])),
-                    placeholder="예: 반도체, 환율, 기후위기 (원하는 키워드 입력 후 검색)",
-                )
+                in_col, add_col = st.columns([3.2, 1.0], vertical_alignment="bottom")
+                with in_col:
+                    st.text_input(
+                        "키워드 입력 (단어 입력 후 Enter / 모바일 완료·다음)",
+                        key="kw_draft_input",
+                        placeholder="예: 반도체 입력 후 엔터 → 계속 추가",
+                        on_change=_add_keyword_from_draft,
+                    )
+                with add_col:
+                    st.button(
+                        "+ 추가",
+                        use_container_width=True,
+                        on_click=_add_keyword_from_draft,
+                    )
                 keyword_mode = "replace"
-            st.caption(
-                f"✏️ **직접 입력 모드**: 입력한 키워드로만 검색합니다. "
-                f"*(매일 오전 6시 30분 자동 발송은 **{plan_now.topic_label}** 기준으로 유지됩니다.)*"
-            )
+                raw_keywords = ""
+
+            added_kws: list[str] = st.session_state["direct_keywords"]
+            if added_kws:
+                st.caption("추가된 검색 키워드 (누르면 삭제):")
+                cols_per_row = 5
+                for start_i in range(0, len(added_kws), cols_per_row):
+                    row_words = added_kws[start_i : start_i + cols_per_row]
+                    tag_cols = st.columns(cols_per_row + 1)
+                    for idx_in_row, word in enumerate(row_words):
+                        tag_cols[idx_in_row].button(
+                            f"#{word} ✕",
+                            key=f"rm_kw_{start_i + idx_in_row}_{word}",
+                            on_click=_remove_keyword,
+                            args=(word,),
+                            use_container_width=True,
+                        )
+                    if start_i + cols_per_row >= len(added_kws):
+                        tag_cols[-1].button(
+                            "전체 지우기",
+                            key="clear_all_direct_kws",
+                            on_click=_clear_keywords,
+                            use_container_width=True,
+                        )
+            else:
+                st.caption(
+                    f"✏️ 단어를 하나씩 입력하고 **Enter(모바일: 다음/완료)**를 누르면 아래에 키워드가 차곡차곡 추가됩니다. "
+                    f"*(매일 오전 6시 30분 자동 발송은 **{plan_now.topic_label}** 기준 유지)*"
+                )
         else:
             weeks = profiles[selected_profile].get("weeks", [])
             week_options = ["자동 (이번 주)"] + [f"{w['week']}주차 · {w['title']}" for w in weeks]
@@ -474,7 +528,17 @@ def main() -> None:
             )
 
     if search_clicked:
-        custom_kws = [k.strip() for k in raw_keywords.split(",") if k.strip()]
+        if selected_profile == DIRECT_INPUT_PROFILE:
+            # 엔터를 안 누르고 바로 검색 버튼을 누른 경우 입력창에 남은 단어도 자동 포함
+            pending = str(st.session_state.get("kw_draft_input", ""))
+            for tok in pending.split(","):
+                word = tok.strip()
+                if word and word not in st.session_state["direct_keywords"]:
+                    st.session_state["direct_keywords"].append(word)
+            custom_kws = list(st.session_state["direct_keywords"])
+        else:
+            custom_kws = [k.strip() for k in raw_keywords.split(",") if k.strip()]
+
         if selected_profile == DIRECT_INPUT_PROFILE and not custom_kws:
             st.warning("직접 입력 모드입니다. 검색할 키워드를 1개 이상 입력한 뒤 **[🔍 뉴스 검색]**을 눌러주세요.")
         else:
