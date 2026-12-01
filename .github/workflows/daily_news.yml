@@ -2,9 +2,8 @@ name: Daily Naver News Briefing to KakaoTalk
 
 on:
   schedule:
-    # UTC 21:30 = 한국시간(KST) 매일 오전 06:30
-    # 월요일 오전 06:30 실행 시 --hours auto 가 자동으로 금·토·일·월 오전 기사까지 통합 수집
-    - cron: "30 21 * * *"
+    # UTC 12:01 = 한국시간(KST) 21:01 (테스트용)
+    - cron: "1 12 * * *"
   workflow_dispatch:
     inputs:
       keywords:
