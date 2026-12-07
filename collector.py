@@ -25,6 +25,7 @@ from curriculum import (
 )
 from kakao_notifier import (
     DEFAULT_TOKEN_PATH,
+    KakaoMessagePayload,
     KakaoNotifier,
     KakaoNotifierError,
     build_kakao_messages,
@@ -555,6 +556,7 @@ def collect_once(
     )
 
     # 카카오톡 전송 (이미 보낸 기사 + 동일 사건/내용 겹침 엄격 제외)
+    kakao_failed = False
     kakao_cfg = config.get("kakao", {})
     kakao_enabled = bool(kakao_cfg.get("enabled", True)) and not args.no_kakao
     kakao_mode = (args.kakao_mode or str(kakao_cfg.get("mode", "friends"))).strip().lower()
@@ -617,7 +619,20 @@ def collect_once(
                         recorded,
                     )
                 except KakaoNotifierError as exc:
+                    kakao_failed = True
                     logger.error("카카오톡 전송 실패: %s", exc)
+                    if kakao_mode != "me":
+                        try:
+                            notifier.send_single(
+                                KakaoMessagePayload(
+                                    label="전송 실패 알림",
+                                    text=f"⚠️ [뉴스 자동 발송 실패]\n{str(exc)[:140]}",
+                                    url="https://github.com/JISUN-YOO91/news_scrab/actions",
+                                    button_title="로그 확인",
+                                )
+                            )
+                        except KakaoNotifierError:
+                            pass
 
                 # 카카오 리프레시 토큰 만료 D-1 경고 체크 (본인 '나와의 채팅'으로만 발송)
                 issued_at = (
@@ -659,6 +674,9 @@ def collect_once(
         archived_added,
         archived_total,
     )
+
+    if kakao_failed:
+        raise KakaoNotifierError("카카오톡 전송에 실패했습니다. 위 오류 로그를 확인해 주세요.")
 
     return new_articles
 
@@ -723,8 +741,21 @@ def main() -> int:
             logger.error("수집 작업 중 예기치 못한 오류: %s", exc)
 
     if args.once:
-        job()
-        return 0
+        try:
+            collect_once(
+                client=client,
+                storage=storage,
+                config_path=config_path,
+                args=args,
+                formats=formats,
+                logger=logger,
+                interactive_keywords=interactive_keywords,
+                interactive_mode=interactive_mode,
+            )
+            return 0
+        except Exception as exc:  # noqa: BLE001
+            logger.error("수집/전송 작업 실패: %s", exc)
+            return 1
 
     if not args.wait_schedule:
         job()

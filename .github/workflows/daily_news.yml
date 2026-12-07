@@ -2,8 +2,8 @@ name: Daily Naver News Briefing to KakaoTalk
 
 on:
   schedule:
-    # UTC 12:01 = 한국시간(KST) 21:01 (테스트용)
-    - cron: "1 12 * * *"
+    # UTC 21:17 = 한국시간(KST) 매일 오전 06:17 (정각/30분 혼잡 회피, 약 06:30 전후 도착)
+    - cron: "17 21 * * *"
   workflow_dispatch:
     inputs:
       keywords:
@@ -65,6 +65,7 @@ jobs:
           eval python collector.py $ARGS
 
       - name: Persist sent_history.json and analysis archive (archive/news_archive.*)
+        if: always()
         run: |
           git add sent_history.json archive/
           if ! git diff --cached --quiet; then

@@ -371,25 +371,25 @@ class KakaoNotifier:
         timeout: int = 10,
         session: requests.Session | None = None,
     ) -> None:
-        self.rest_api_key = rest_api_key.strip()
-        self.client_secret = client_secret.strip()
+        self.rest_api_key = rest_api_key.strip().strip("\"'")
+        self.client_secret = client_secret.strip().strip("\"'")
         self.token_path = Path(token_path)
         self.timeout = timeout
         self.session = session or requests.Session()
         self.plain_template_id = self._resolve_plain_template_id(plain_template_id)
 
         saved = self._load_tokens()
-        self.access_token = (access_token or saved.get("access_token", "")).strip()
-        self.refresh_token = (refresh_token or saved.get("refresh_token", "")).strip()
+        self.access_token = (access_token or saved.get("access_token", "")).strip().strip("\"'")
+        self.refresh_token = (refresh_token or saved.get("refresh_token", "")).strip().strip("\"'")
 
-        env_uuids = [u.strip() for u in os.getenv("KAKAO_RECEIVER_UUIDS", "").split(",") if u.strip()]
-        env_names = [n.strip() for n in os.getenv("KAKAO_RECEIVER_NAMES", "").split(",") if n.strip()]
+        env_uuids = [u.strip().strip("\"'") for u in os.getenv("KAKAO_RECEIVER_UUIDS", "").split(",") if u.strip().strip("\"'")]
+        env_names = [n.strip().strip("\"'") for n in os.getenv("KAKAO_RECEIVER_NAMES", "").split(",") if n.strip().strip("\"'")]
 
         raw_uuids = receiver_uuids if receiver_uuids is not None else (saved.get("receiver_uuids") or env_uuids)
         raw_names = receiver_names if receiver_names is not None else (saved.get("receiver_names") or env_names)
 
-        self.receiver_uuids: list[str] = [str(u).strip() for u in raw_uuids if str(u).strip()]
-        self.receiver_names: list[str] = [str(n).strip() for n in raw_names if str(n).strip()]
+        self.receiver_uuids: list[str] = [str(u).strip().strip("\"'") for u in raw_uuids if str(u).strip().strip("\"'")]
+        self.receiver_names: list[str] = [str(n).strip().strip("\"'") for n in raw_names if str(n).strip().strip("\"'")]
 
     @staticmethod
     def _resolve_plain_template_id(explicit: int | None) -> int | None:
