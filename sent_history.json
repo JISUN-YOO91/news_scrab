@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-07 21:34:42",
-  "count": 26,
+  "updated_at": "2026-12-08 16:09:03",
+  "count": 31,
   "entries": [
     {
       "sent_at": "2026-11-30 21:26:09",
@@ -287,6 +287,61 @@
       "description": "두 사람은 2024년 유럽의회에서 정치 그룹을 통합하려 했으나 성사되지 않았다. FdI는 유럽의회 내 유럽보수개혁그룹(ECR)에 속해 있으며, EU 기관들과 협력해 EU에서 이탈리아의 영향력을 극대화하는 전략을 추진해 왔다....",
       "category": "국제·외교",
       "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-08 16:09:03",
+      "key": "https://news.jtbc.co.kr/article/NB12331928?influxDiv=NAVER",
+      "link": "https://n.news.naver.com/mnews/article/437/0000524521?sid=101",
+      "originallink": "https://news.jtbc.co.kr/article/NB12331928?influxDiv=NAVER",
+      "title": "법안 계류 중인데 먼저 가이드라인?...자본시장위 첫 행보에 논란",
+      "summary": "아직 국회에 계류 중인 의무공개매수제와 관련해 개별 기업의 거래를 대상으로 사실상 가이드라인을 제시한 현재 국회에 계류 중인",
+      "description": "아직 국회에 계류 중인 의무공개매수제와 관련해 개별 기업의 거래를 대상으로 사실상 가이드라인을 제시한... 현재 국회에 계류 중인 자본시장법 개정안에는 여야와 금융당국이 수용한 '50%+1주 이상' 방식이 담겨...",
+      "category": "경제",
+      "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-08 16:09:03",
+      "key": "https://www.khan.co.kr/article/202612081510001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003487689?sid=100",
+      "originallink": "https://www.khan.co.kr/article/202612081510001",
+      "title": "다시 상정된 행정수도특별법, 또 멈췄다···정기국회 처리 무산",
+      "summary": "이어 “양당 지도부가 법안 처리 여부를 놓고 먼저 숙의할 필요가 있다”고 했다.",
+      "description": "세종시의 행정수도 지위를 법제화하기 위한 행정수도특별법안이 국회에서 또다시 심사 보류됐다. 지난 3일 안건에서 빠진 지 닷새 만인 8일 국회 국토교통위원회 법안심사소위원회에 다시 상정됐지만 여야가 이견을...",
+      "category": "정치",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-08 16:09:03",
+      "key": "https://www.joongang.co.kr/article/25485645",
+      "link": "https://n.news.naver.com/mnews/article/025/0003570959?sid=102",
+      "originallink": "https://www.joongang.co.kr/article/25485645",
+      "title": "사무장병원 잡는 건보공단 특사경법, 법사위 통과…의료계는 반발",
+      "summary": "다만 의료계는 권한 남용 등의 우려를 들어 반발하고 있다.",
+      "description": "국민건강보험공단에 특별사법경찰권을 부여해 사무장병원 등을 수사하도록 하는 법안이 국회... 내용의 법안을 의결했다. 본회의 의결만 앞두게 되면서 2018년 건보공단 특사경 법안이 처음 발의된 지 8년 만에 입법에...",
+      "category": "사회",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-08 16:09:03",
+      "key": "https://www.joongang.co.kr/article/25485586",
+      "link": "https://n.news.naver.com/mnews/article/025/0003570905?sid=104",
+      "originallink": "https://www.joongang.co.kr/article/25485586",
+      "title": "중국기업, 中정부-엔비디아 비공개합의로 美수출규제 뚫었다…동남아 ...",
+      "summary": "중국 기업들이 중국 정부와 엔비디아 간 비공개 합의를 이용해 미국의 인공지능(AI) 칩 수출통제를 우회한 것으로 나타났다.",
+      "description": "합의에 멜라녹스의 핵심 기술을 미국으로 이전하지 않겠다는 약속이 기밀 조항으로 포함돼 있었다는 사실이 지난주 미 의회 청문회로 드러났다. 중국 입장에선 해당 합의로 인해 두 가지 효과가 있었다. 엔비디아가...",
+      "category": "국제·경제",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-08 16:09:03",
+      "key": "https://www.hani.co.kr/arti/international/america/1291014.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002835873?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/america/1291014.html",
+      "title": "트럼프, 셧다운 땐 ‘미군 철수’ 엄포…“한국과 일본도 영향”",
+      "summary": "미 국방부는 셧다운에 대비해 유럽 주둔 미군의 철수 방안까지 마련한 것으로 전해졌다.",
+      "description": "관련 법안 등을 묶어 처리하려 하고 있다. 그러나 하원 공화당 강경파는 상원의 협상 과정에서 자신들이... 이에 하원 공화당 지도부는 다른 정책 법안을 분리하고 대부분의 연방정부 기관에 대해 내년 3월19일까지 현행...",
+      "category": "국제·외교",
+      "press": "한겨레"
     }
   ]
 }
