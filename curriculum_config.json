@@ -15,7 +15,7 @@
   "min_per_overseas_region": 2,
   "kakao": {
     "enabled": true,
-    "mode": "friends",
+    "mode": "me",
     "max_domestic": 3,
     "max_per_overseas_region": 2,
     "plain_template_id": null,

@@ -104,7 +104,7 @@ class KakaoSendRequest(BaseModel):
     articles: list[ArticlePayload]
     topic_label: str = ""
     press_names: list[str] = Field(default_factory=list)
-    mode: str = "friends"  # friends | me | both
+    mode: str = "me"  # me | friends | both
 
 
 class ConfigUpdateRequest(BaseModel):
@@ -440,7 +440,7 @@ class DailyWebScheduler:
                     max_domestic=10,
                     max_per_overseas_region=10,
                 )
-                mode = str(config.get("kakao", {}).get("mode", "friends"))
+                mode = str(config.get("kakao", {}).get("mode", "me"))
                 sent = notifier.send_digest(messages, mode=mode, dry_run=False)
                 sent_store.record_sent(unsent_articles)
                 self.last_status = f"성공 (수집 {result['counts']['total']}건, 카톡 {sent}건 전송)"
@@ -537,7 +537,7 @@ def get_config_api() -> dict[str, Any]:
         "default_date_from": (today - timedelta(days=2)).isoformat(),
         "kakao": {
             "configured": notifier.is_configured,
-            "mode": config.get("kakao", {}).get("mode", "friends"),
+            "mode": config.get("kakao", {}).get("mode", "me"),
             "receiver_names": notifier.receiver_names,
             "max_domestic": int(config.get("kakao", {}).get("max_domestic", 3)),
             "max_per_overseas_region": int(config.get("kakao", {}).get("max_per_overseas_region", 2)),

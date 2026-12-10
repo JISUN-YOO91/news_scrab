@@ -11,9 +11,9 @@ on:
         required: false
         default: ""
       kakao_mode:
-        description: "전송 대상 (friends / me / both)"
+        description: "전송 대상 (me / friends / both)"
         required: false
-        default: "friends"
+        default: "me"
       hours:
         description: "수집 기간 (auto=월요일 주말통합/평일 24시간, 또는 숫자 시간)"
         required: false

@@ -611,7 +611,7 @@ class KakaoNotifier:
     def send_digest(
         self,
         messages: list[KakaoMessagePayload],
-        mode: str = "friends",
+        mode: str = "me",
         receiver_uuids: list[str] | None = None,
         delay_seconds: float = 0.4,
         dry_run: bool = False,

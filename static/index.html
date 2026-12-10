@@ -762,8 +762,8 @@
 
         <div class="btn-group">
           <select id="kakaoModeSelect" style="width:auto; min-width:170px; font-weight:600;">
-            <option value="friends">친구에게 보내기</option>
             <option value="me">나에게 보내기</option>
+            <option value="friends">친구에게 보내기</option>
             <option value="both">나 + 친구 둘 다</option>
           </select>
           <button type="button" class="btn btn-kakao" id="sendKakaoBtn" disabled>
@@ -1042,8 +1042,8 @@
       }
 
       const modeSel = $("kakaoModeSelect");
-      modeSel.value = k.mode || "friends";
-      modeSel.options[0].textContent = names ? `친구에게 (${names})` : "친구에게 보내기";
+      modeSel.value = k.mode || "me";
+      modeSel.options[1].textContent = names ? `친구에게 (${names})` : "친구에게 보내기";
     }
 
     function renderSchedulerStatus(sched) {

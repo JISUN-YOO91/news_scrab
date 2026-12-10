@@ -559,7 +559,7 @@ def collect_once(
     kakao_failed = False
     kakao_cfg = config.get("kakao", {})
     kakao_enabled = bool(kakao_cfg.get("enabled", True)) and not args.no_kakao
-    kakao_mode = (args.kakao_mode or str(kakao_cfg.get("mode", "friends"))).strip().lower()
+    kakao_mode = (args.kakao_mode or str(kakao_cfg.get("mode", "me"))).strip().lower()
     if kakao_enabled or args.dry_run_kakao:
         sent_store = SentHistoryStore()
         unsent_candidates, already_sent_skipped = sent_store.filter_unsent(new_articles)

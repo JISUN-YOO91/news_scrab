@@ -487,8 +487,8 @@ def main() -> None:
             search_clicked = st.button("🔍 뉴스 검색", type="primary", use_container_width=True)
         with btn_c2:
             mode_options = {
-                f"친구에게 보내기 ({friend_names or '미선택'})": "friends",
                 "나에게 보내기 (나와의 채팅)": "me",
+                f"친구에게 보내기 ({friend_names or '미선택'})": "friends",
                 f"나 + 친구 둘 다 ({friend_names or '미선택'})": "both",
             }
             selected_mode_label = st.selectbox("카카오톡 전송 대상", list(mode_options.keys()), label_visibility="collapsed")
