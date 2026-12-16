@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-16 00:27:44",
-  "count": 77,
+  "updated_at": "2026-12-16 18:31:51",
+  "count": 87,
   "entries": [
     {
       "sent_at": "2026-11-30 21:26:09",
@@ -848,6 +848,116 @@
       "description": "☞한겨레 뉴스레터 H:730 구독하기. 14일(현지시각) 미국 플로리다주에서 개막한 주요 20개국(G20) 정상회의에서... 우크라이나 정부의 정통성을 문제 삼았다. 서방 정상들은 잇따라 푸틴 대통령을 비판하며 러시아에 전쟁...",
       "category": "국제·외교",
       "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-16 18:31:51",
+      "key": "https://www.khan.co.kr/article/202612161741001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003489449?sid=101",
+      "originallink": "https://www.khan.co.kr/article/202612161741001",
+      "title": "공공 건설현장 안전관리 평가해보니···LH·서울시 등 ‘매우 미흡’",
+      "summary": "한국토지주택공사(LH)와 서울시가 정부의 올해 공공 건설현장 안전관리 수준평가에서 최하위 등급을 받았다.",
+      "description": "평가 결과는 공공기관 경영평가와 건설사 시공능력평가에 반영된다. 김명준 국토부 기술안전정책관은 “안전관리 수준평가가 참여자의 자발적인 안전관리 활동과 실질적인 건설사고 예방으로 이어질 수 있도록...",
+      "category": "경제",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-16 18:31:51",
+      "key": "https://h21.hani.co.kr/arti/society/environment/60285.html",
+      "link": "https://n.news.naver.com/mnews/article/036/0000054599?sid=102",
+      "originallink": "https://h21.hani.co.kr/arti/society/environment/60285.html",
+      "title": "“녹색일자리 기준 마련, 정부가 나서야”",
+      "summary": "[기승전21]김민 기후변화청년모임 빅웨이브 공동대표 “어떤 자격증을 취득하고, 어떤 역량을 개발해야 하는지도 명확히 알려줄 필요”",
+      "description": "정부의 기후 정책은 기업 지원과 기술 개발에만 치중돼 있고, 기업을 지원하면 고용은 자연히 따라오리라는 안이한 시각에 머물러 있는 것 같다. 2025년 기후에너지환경부 예산 중 청년 일자리 관련 예산은 전체의 0.86...",
+      "category": "환경",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-16 18:31:51",
+      "key": "https://www.hani.co.kr/arti/international/international_general/1292220.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002837080?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/international_general/1292220.html",
+      "title": "브라질·캐나다·멕시코, G20 마지막 날 ‘반트럼프 3각 협력체’ 출범",
+      "summary": "고율 관세·통상 압박에 맞서 미 “우리에게 위협 되지 않아”",
+      "description": "트럼프 행정부의 고율 관세와 통상 압박에 맞서는 새로운 3각 협력체를 공식 출범시켰다. 15일(현지시각)... 세 나라는 아메리카 대륙에서 미국 다음으로 경제 규모가 큰 ‘빅3’ 국가들로, 트럼프 행정부의 관세와 통상...",
+      "category": "국제·경제",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-16 18:31:51",
+      "key": "https://www.joongang.co.kr/article/25488084",
+      "link": "https://n.news.naver.com/mnews/article/025/0003573001?sid=104",
+      "originallink": "https://www.joongang.co.kr/article/25488084",
+      "title": "‘트럼프 저격수’ 룰라, 美 안방 G20서 사사건건 “NO”…캐나다·멕시...",
+      "summary": "‘트럼프 저격수’ 룰라, 美 안방 G20서 사사건건 “NO”…캐나다·멕시코와 ‘견제 벨트’도",
+      "description": "트럼프 행정부에 잇따라 반기를 들고 있다. 미국의 화석연료 중심 에너지 정책을 비판하며 공동 선언문... 트럼프 행정부가 주도한 이번 공동 선언문에는 경제 성장, 규제 완화, 에너지 풍요, 혁신 등이 핵심 의제로 담긴...",
+      "category": "국제·외교",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-16 18:31:51",
+      "key": "https://www.joongang.co.kr/article/25488161",
+      "link": "https://n.news.naver.com/mnews/article/025/0003573071?sid=101",
+      "originallink": "https://www.joongang.co.kr/article/25488161",
+      "title": "AI·반도체에 전력 수요 급증했는데…‘탈석탄’ 외치는 정부에 속타는...",
+      "summary": "친환경 에너지 도입에 앞장서 온 유럽 주요 국가는 AI 시대를 맞아 전력 확보를 위해 기존 정책을 손 보고 있다.",
+      "description": "김민석 대한상공회의소 그린에너지센터장은 “정부의 친환경 정책의 방향에는 공감하지만 탈석탄 로드맵을 달성하기 위한 징검다리가 절실하다”며 “재생에너지 전력을 공급하기 위한 송전망 구축과...",
+      "category": "경제",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-16 18:31:51",
+      "key": "https://www.hani.co.kr/arti/international/international_general/1292196.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002837056?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/international_general/1292196.html",
+      "title": "네타냐후 없는 중동은?…세력균형 붕괴 속 저강도 전쟁 포성 계속된다",
+      "summary": "장기 집권을 하며 중동 분쟁을 격화시켜온 베냐민 네타냐후 전 이스라엘 총리가 지난 10일 퇴진했다.",
+      "description": "예리한 통찰과 풍부한 역사적 사례로 무장한 정의길 한겨레 선임기자가 에스페란토어로 지저귀는 여러분의... 미국의 도널드 트럼프 행정부는 이스라엘과 시리아·레바논 간의 관계 정상화를 추진해 왔다. 이는 곧...",
+      "category": "국제·외교",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-16 18:31:51",
+      "key": "https://www.khan.co.kr/article/202612161603001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003489413?sid=104",
+      "originallink": "https://www.khan.co.kr/article/202612161603001",
+      "title": "우크라·러시아 포로 1000명 교환한 날···트럼프, 젤렌스키에 사실상...",
+      "summary": "우크라·러시아 포로 1000명 교환한 날···트럼프, 젤렌스키에 사실상 ‘퇴진’ 압박",
+      "description": "정상회의 폐막과 함께 발표된 도럴 선언문에도 우크라이나 전쟁이나 러시아의 침공에 대한 언급은 없었다. 선언문 발표 직전에는 마코 루비오 미국 국무장관과 JD 밴스 부통령이 세르게이 라브로프 러시아 외교장관과...",
+      "category": "국제·외교",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-16 18:31:51",
+      "key": "https://www.khan.co.kr/article/202612161810001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003489456?sid=110",
+      "originallink": "https://www.khan.co.kr/article/202612161810001",
+      "title": "[여적]EU의 ‘탈중국’ 선언",
+      "summary": "EU의 ‘탈중국’ 선언이 한국과 EU의 상생으로 이어지길 기대한다.",
+      "description": "유럽의회의 상임위원회는 지난 14일 역내에서 생산된 저탄소·전략산업 제품에 보조금과 공공조달 우대... (DiversifyEU)’ 정책을 발표했다. 한국엔 기회가 될 수 있다. IAA 혜택을 받는 비(非)배터리 부품 범위에...",
+      "category": "오피니언",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-16 18:31:51",
+      "key": "https://www.khan.co.kr/article/202612161644001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003489427?sid=104",
+      "originallink": "https://www.khan.co.kr/article/202612161644001",
+      "title": "일, 안보전략에 ‘핵잠 신속 결론’···비핵 3원칙 예외 빠져 유신회 ...",
+      "summary": "일, 안보전략에 ‘핵잠 신속 결론’···비핵 3원칙 예외 빠져 유신회 반발",
+      "description": "강화지원’을 질·양 양면으로 확대한다는 방침도 원안에 담겼다. 일본 정부는 오는 18일 안보 3문서 개정안을 각의(국무회의)에서 결정할 계획이나 연립여당 내 이견으로 일정이 늦춰질 가능성도 있다고 지지통신은 전했다.",
+      "category": "국제·외교",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-16 18:31:51",
+      "key": "https://www.khan.co.kr/article/202612131950015",
+      "link": "https://n.news.naver.com/mnews/article/032/0003488695?sid=110",
+      "originallink": "https://www.khan.co.kr/article/202612131950015",
+      "title": "[기고]G20·페루 순방, 국제 협력과 연대를 이끄는 한국 외교",
+      "summary": "G20·페루 순방, 국제 협력과 연대를 이끄는 한국 외교",
+      "description": "지난 7월 남미 3개국 순방과 9월 멕시코 방문에 이어 연내 페루까지 방문하는 것은 중남미 핵심 국가들과의 전략적 파트너십을 한층 공고히 하는 계기가 될 것이다. 출범 2년 차에 접어든 이재명 정부는 세계 10위권...",
+      "category": "오피니언",
+      "press": "경향신문"
     }
   ]
 }
