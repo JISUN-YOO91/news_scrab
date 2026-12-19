@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-18 09:37:50",
-  "count": 110,
+  "updated_at": "2026-12-20 08:54:35",
+  "count": 120,
   "entries": [
     {
       "sent_at": "2026-11-30 21:26:09",
@@ -1211,6 +1211,116 @@
       "description": "법 개정 이후 첫 한국인 구속 사례였는데, 당시 중국 정부는 이 사실을 열 달이나 지나서야 공식 확인했습니다. [린젠/중국 외교부 대변인 (2024년 10월) : 중국은 법치국가로서 법에 따라 위법·범죄 행위를 조사하고...",
       "category": "국제·외교",
       "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-20 08:54:35",
+      "key": "https://www.hani.co.kr/arti/politics/defense/1292728.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002837608?sid=100",
+      "originallink": "https://www.hani.co.kr/arti/politics/defense/1292728.html",
+      "title": "북, 노동당 전원회의 확대회의 시작…‘핵무력 강화’ 논의 주목",
+      "summary": "북한이 내년 국정 방향을 정하는 노동당 전원회의 확대회의를 18일 평양에서 열었다.",
+      "description": "조선중앙통신은 19일 김정은 국무위원장 주재로 노동당 중앙위원회 제9기 3차 전원회의 확대회의가 소집됐다고 전했다. 올해 당과 국가정책 집행 상황을 결산하고, 내년 사업의 방향을 정하는 자리다. 핵 문제가 주요...",
+      "category": "정치",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-20 08:54:35",
+      "key": "https://www.joongang.co.kr/article/25489086",
+      "link": "https://n.news.naver.com/mnews/article/025/0003573789?sid=102",
+      "originallink": "https://www.joongang.co.kr/article/25489086",
+      "title": "수감자 ‘놀이’ 됐나… 호통판사 “공무원 괴롭히려는 청구는 권리남용...",
+      "summary": "천 부장판사는 올해 재판장이나 배석 법관으로 10건 넘는 정보공개 관련 행정소송을 심리했다.",
+      "description": "부장판사(행정부)는 정보공개 청구 관련 소송에서 권리 남용을 판단하는 기준을 이같이 설명했다. 천... 부산지법 1-3행정부는 심리를 거쳐 이런 정보가 A씨 본인 권리구제와 무관해 보인다고 판단했다. 결정문마다...",
+      "category": "사회",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-20 08:54:35",
+      "key": "https://www.hani.co.kr/arti/politics/politics_general/1292747.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002837627?sid=100",
+      "originallink": "https://www.hani.co.kr/arti/politics/politics_general/1292747.html",
+      "title": "트럼프 이번엔 ‘무역적자 해소’ 압박…전문가 “결과 없이 각자 할 얘...",
+      "summary": "트럼프 이번엔 ‘무역적자 해소’ 압박…전문가 “결과 없이 각자 할 얘기만”",
+      "description": "경제와 안보를 거래 대상으로 삼는 트럼프 행정부의 압박이 계속되면서, 전시작전통제권 전환과 안보협상 등... 그는 “앞으로 트럼프 행정부의 이해관계에 부응하는 전략을 세워야 한다”며 “핵잠 건조를 위해 미국에 핵...",
+      "category": "정치",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-20 08:54:35",
+      "key": "https://news.jtbc.co.kr/article/NB12333862?influxDiv=NAVER",
+      "link": "https://n.news.naver.com/mnews/article/437/0000526430?sid=100",
+      "originallink": "https://news.jtbc.co.kr/article/NB12333862?influxDiv=NAVER",
+      "title": "김민석 'K보너스'에 조국 \"돈 받고 욕하면서 다른 당 찍는다\"",
+      "summary": "조 원장은 일회성 현금 지급이 여당 지지로 이어지지는 않을 거라며 \"돈 받고 욕하면서 다른 당을 찍는다\"고 말했습니다.",
+      "description": "그러면서 \"판 자체를 바꾸는 접근을 해야 된다\"며 민주·진보 진영이 무상급식처럼 국민 생활을 바꿀 정책을 내놔야 한다고 강조했습니다. 구체적으로 양질의 공공주택을 늘리고 간병비를 국가가 책임지는 방안을...",
+      "category": "정치",
+      "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-20 08:54:35",
+      "key": "https://www.joongang.co.kr/article/25489026",
+      "link": "https://n.news.naver.com/mnews/article/025/0003573732?sid=104",
+      "originallink": "https://www.joongang.co.kr/article/25489026",
+      "title": "美, ‘젠슨황 내연녀 회사’ 인도네시아 법인 블랙리스트에 추가",
+      "summary": "이날 조치는 메가스피드의 동남아시아 법인을 수출통제 명단에 추가 등재한 것이다.",
+      "description": "도널드 트럼프 미국 행정부가 젠슨 황 엔비디아 최고경영자(CEO)의 내연녀가 운영하던 클라우드 컴퓨팅 업체 메가스피드의 인도네시아 법인을 수출통제 명단에 올렸다. 18일(현지 시간) 미국 정치전문매체 액시오스와 미...",
+      "category": "국제·외교",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-20 08:54:35",
+      "key": "https://www.khan.co.kr/article/202612191604001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003489986?sid=100",
+      "originallink": "https://www.khan.co.kr/article/202612191604001",
+      "title": "이 대통령 맞이한 트럼프, 골프 스윙 시늉도…이 대통령, 북·미 정상회...",
+      "summary": "트럼프 대통령은 이 대통령 옆에서 골프 스윙 동작을 선보이기도 했다.",
+      "description": "김정은 북한 국무위원장과 정상회담 가능성을 언급하며 두 정상은 서로 미소지었다. 트럼프 대통령은 김... 트럼프 대통령은 이 대통령을 포함해 주요 20개국(G20) 정상회의에 참석한 모든 정상에게 골프채와 골프공, G20...",
+      "category": "정치",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-20 08:54:35",
+      "key": "https://www.khan.co.kr/article/202612191855001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003489996?sid=104",
+      "originallink": "https://www.khan.co.kr/article/202612191855001",
+      "title": "중국, 한·미·EU산 합성고무 반덤핑 관세 5년 연장···한국산 최고 24...",
+      "summary": "중국, 한·미·EU산 합성고무 반덤핑 관세 5년 연장···한국산 최고 24.5%",
+      "description": "중국 정부가 한국, 미국, 유럽연합(EU)산 기능성 합성고무에 부과해온 반덤핑 관세를 5년 연장하기로 했다. 19일 중국 상무부에 따르면 중국 국무원 관세세칙위원회는 상무부의 재심 결과를 토대로 오는 20일부터...",
+      "category": "국제·경제",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-20 08:54:35",
+      "key": "https://www.khan.co.kr/article/202612191602001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003489985?sid=104",
+      "originallink": "https://www.khan.co.kr/article/202612191602001",
+      "title": "중국서 ‘듄: 파트 3’ 시사회 취소 잇따라···정식 개봉도 ‘불투명...",
+      "summary": "중국서 ‘듄: 파트 3’ 시사회 취소 잇따라···정식 개봉도 ‘불투명’ 무슨 일?",
+      "description": "중국 정부는 중국 내 티베트의 자치권 확대를 주장해온 그를 분리주의자로 규정하고 관련 활동에 민감하게 반응해왔다. 당초 <듄: 파트 3>는 이달 19~20일과 26~27일 두 차례 사전 상영을 거쳐 31일 중국 전역에서 정식...",
+      "category": "국제·외교",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-20 08:54:35",
+      "key": "https://weekly.khan.co.kr/article/202612190600021",
+      "link": "https://n.news.naver.com/mnews/article/033/0000054161?sid=104",
+      "originallink": "https://weekly.khan.co.kr/article/202612190600021",
+      "title": "맨시티 제재와 UAE 오일 머니 사이, 딜레마에 빠진 영국",
+      "summary": "2025년 기준 영국 기업 약 1만4200곳이 UAE에 상품을 수출했다.",
+      "description": "UAE는 영국의 최대 중동 교역국이자 전체로는 21위 교역 상대국이다. 양국 경제 관계의 핵심은 투자다. UAE... 영국 정부는 이 협정이 장기적으로 국내총생산을 연간 37억파운드 늘리고 GCC 수출도 확대하리라 기대한다....",
+      "category": "국제·경제",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-20 08:54:35",
+      "key": "https://www.joongang.co.kr/article/25489002",
+      "link": "https://n.news.naver.com/mnews/article/025/0003573707?sid=104",
+      "originallink": "https://www.joongang.co.kr/article/25489002",
+      "title": "운전기사 뽑는다더니 총알받이였다…AI 뒤에 숨은 러 ‘검은 광고’",
+      "summary": "이 조직은 아프리카뿐 아니라 아시아·남미 등 최대 20개국의 경제적 취약계층을 겨냥했다.",
+      "description": "이 조직은 아프리카뿐 아니라 아시아·남미 등 최대 20개국의 경제적 취약계층을 겨냥했다. 페이스북과... JFJ는 외국인 병력 활용이 러시아 정부로선 자국민 전사에 따른 정치적 부담을 줄이는 수단이라고 분석했다....",
+      "category": "국제·IT·과학",
+      "press": "중앙일보"
     }
   ]
 }
