@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-20 08:54:35",
-  "count": 120,
+  "updated_at": "2026-12-22 11:43:03",
+  "count": 129,
   "entries": [
     {
       "sent_at": "2026-11-30 21:26:09",
@@ -1320,6 +1320,105 @@
       "summary": "이 조직은 아프리카뿐 아니라 아시아·남미 등 최대 20개국의 경제적 취약계층을 겨냥했다.",
       "description": "이 조직은 아프리카뿐 아니라 아시아·남미 등 최대 20개국의 경제적 취약계층을 겨냥했다. 페이스북과... JFJ는 외국인 병력 활용이 러시아 정부로선 자국민 전사에 따른 정치적 부담을 줄이는 수단이라고 분석했다....",
       "category": "국제·IT·과학",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-22 11:43:03",
+      "key": "https://news.jtbc.co.kr/article/NB12334204?influxDiv=NAVER",
+      "link": "https://n.news.naver.com/mnews/article/437/0000526770?sid=102",
+      "originallink": "https://news.jtbc.co.kr/article/NB12334204?influxDiv=NAVER",
+      "title": "대법원서 끝난 재판, 헌재 판단은…내일 '재판소원' 첫 선고",
+      "summary": "법원 확정판결의 위헌 여부를 다투는 '재판소원' 사건의 첫 선고가 내일(23일) 이뤄집니다.",
+      "description": "법원 확정판결의 위헌 여부를 다투는 '재판소원' 사건의 첫 선고가 내일(23일) 이뤄집니다. 오늘(22일) 법조계에 따르면 헌법재판소는 내일 오후 2시 녹십자와 김영수 법무법인 행복 변호사가 각각 대법원을 상대로 낸...",
+      "category": "사회",
+      "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-22 11:43:03",
+      "key": "https://www.khan.co.kr/article/202612211654001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003490306?sid=102",
+      "originallink": "https://www.khan.co.kr/article/202612211654001",
+      "title": "[속보]천대엽 대법원장 권한대행, 전원합의체 심리 진행한다…법원장 인...",
+      "summary": "천대엽 대법원장 권한대행, 전원합의체 심리 진행한다…법원장 인사는 보류",
+      "description": "천대엽 대법원장 권한대행이 조희대 대법원장의 직무정지 기간에도 대법원 전원합의체 심리를 진행하기로 했다. 선고 여부는 사건의 시급성과 필요성 등을 고려해 권한대행이 결정한다. 대법원은 21일 천 권한대행이 지난...",
+      "category": "사회",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-22 11:43:03",
+      "key": "https://news.jtbc.co.kr/article/NB12334134?influxDiv=NAVER",
+      "link": "https://n.news.naver.com/mnews/article/437/0000526683?sid=102",
+      "originallink": "https://news.jtbc.co.kr/article/NB12334134?influxDiv=NAVER",
+      "title": "서울행정법원 판사들 \"재판 이유 대법원장 탄핵소추 반대\"",
+      "summary": "서울행정법원 판사들이 \"재판을 이유로 한 대법원장 탄핵소추 등 사법권 독립의 본질을 훼손하고 권력분립의 원칙에 위배되는 모든",
+      "description": "서울행정법원 판사들이 \"재판을 이유로 한 대법원장 탄핵소추 등 사법권 독립의 본질을 훼손하고 권력분립의 원칙에 위배되는 모든 시도에 단호히 반대한다\"는 입장을 밝혔습니다. 서울행정법원은 오늘(21일) 오후 열린...",
+      "category": "사회",
+      "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-22 11:43:03",
+      "key": "https://www.khan.co.kr/article/202612221052001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003490467?sid=104",
+      "originallink": "https://www.khan.co.kr/article/202612221052001",
+      "title": "“내 피부에 트러블 나잖아” 여친 삭발까지 시킨 남성···외모관리에...",
+      "summary": "“내 피부에 트러블 나잖아” 여친 삭발까지 시킨 남성···외모관리에 미친 남자들의 세계",
+      "description": "AP통신·미 ABC뉴스·영국 일간 가디언 등은 21일(현지시간) 클라비큘러가 매사추세츠주 법원에서 강간 혐의 등에 대해 다시 무죄를 주장했다고 보도했다. 본명은 브레이든 에릭 피터스(21)다. 그는 17세였던 여성을 상대로 한...",
+      "category": "국제·외교",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-22 11:43:03",
+      "key": "https://www.khan.co.kr/article/202612221138001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003490483?sid=104",
+      "originallink": "https://www.khan.co.kr/article/202612221138001",
+      "title": "머스크, 미국 아동에 스페이스X 2주씩 쏘자···트럼프 “위대한 인물...",
+      "summary": "도널드 트럼프 미국 행정부가 아동의 장기 저축·투자를 위해 출시한 이른바 ‘트럼프 계좌’에 스페이스X 주식이 2주씩 지급됐다.",
+      "description": "도널드 트럼프 미국 행정부가 아동의 장기 저축·투자를 위해 출시한 이른바 ‘트럼프 계좌’에... 트럼프 행정부가 지난 7월 내놓은 트럼프 계좌는 미국 시민권이 있는 아동과 청소년이 장기 저축 및 투자를 할 수...",
+      "category": "국제·외교",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-22 11:43:03",
+      "key": "https://www.hani.co.kr/arti/international/arabafrica/1292989.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002837867?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/arabafrica/1292989.html",
+      "title": "“내 몸에 손대지 마세요”…히잡 벗고 축구장 뛰어든 이란 13살 소녀",
+      "summary": "보안 요원이 그의 팔을 붙잡으려 하자 아지미가 손을 저으며 “내 몸에 손대지 마세요”라고 말하는 장면이 카메라에 잡히기도 했다.",
+      "description": "☞한겨레 뉴스레터 H:730 구독하기. 여성의 히잡 착용을 강제하는 이란에서 히잡을 쓰지 않고 프로축구... 당시 호다야리는 징역 2년형을 받을 수 있다는 사실을 알게 된 이후 법원 앞에서 스스로 분신했다가 전신에 입은...",
+      "category": "국제·외교",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-22 11:43:03",
+      "key": "https://weekly.khan.co.kr/article/202612210600021",
+      "link": "https://n.news.naver.com/mnews/article/033/0000054207?sid=104",
+      "originallink": "https://weekly.khan.co.kr/article/202612210600021",
+      "title": "유엔 우회한 트럼프발 ‘세계의 평화’…국제질서 균열낼까",
+      "summary": "유엔 안전보장이사회(안보리)가 결의로 활동을 승인했지만, 평화위원회는 유엔 산하 기구가 아니다.",
+      "description": "모건 오테이거스 미국 중동 부특사는 여섯 번째 거부 때 결의안이 2007년부터 가자를 장악해온 팔레스타인... 국제사법재판소는 2024년 7월 19일 권고적 의견에서 이스라엘이 2005년 철수한 뒤에도 가자를 통제하는 만큼...",
+      "category": "국제·외교",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-22 11:43:03",
+      "key": "https://www.hani.co.kr/arti/opinion/column/1292809.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002837688?sid=110",
+      "originallink": "https://www.hani.co.kr/arti/opinion/column/1292809.html",
+      "title": "강대국의 횡포와 일본의 나아갈 길 [세계의 창]",
+      "summary": "강대국의 횡포와 일본의 나아갈 길",
+      "description": "도널드 트럼프 미국 대통령이 국제형사재판소(ICC) 제재를 밀어붙이는 데서 드러나지만, 이들 3개국 정상은... 그러나 미국 대통령이 러시아 대통령을 ‘친구’라고 부르고, 중국과 실리적 거래를 하는 시대다. 미국의 말만...",
+      "category": "오피니언",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-22 11:43:03",
+      "key": "https://www.joongang.co.kr/article/25489183",
+      "link": "https://n.news.naver.com/mnews/article/025/0003573876?sid=104",
+      "originallink": "https://www.joongang.co.kr/article/25489183",
+      "title": "중국, 한국인 추정 외국인 ‘불법 선교’ 혐의로 잇단 처벌·추방",
+      "summary": "별건으로 재판에 넘겨진 김씨와 정씨 부부도 무역 비자로 중국을 10여 차례 드나들며 선교 활동을 한 혐의로 각각 징역 6개월을",
+      "description": "별건으로 재판에 넘겨진 김씨와 정씨 부부도 무역 비자로 중국을 10여 차례 드나들며 선교 활동을 한 혐의로 각각 징역 6개월을 선고받았다. 인민망은 ‘법치국가에 법의 예외 지대는 없다’는 제목의 논평을 통해...",
+      "category": "국제·외교",
       "press": "중앙일보"
     }
   ]
