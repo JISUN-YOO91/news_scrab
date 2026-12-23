@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-22 11:43:03",
-  "count": 129,
+  "updated_at": "2026-12-23 10:25:47",
+  "count": 137,
   "entries": [
     {
       "sent_at": "2026-11-30 21:26:09",
@@ -1420,6 +1420,94 @@
       "description": "별건으로 재판에 넘겨진 김씨와 정씨 부부도 무역 비자로 중국을 10여 차례 드나들며 선교 활동을 한 혐의로 각각 징역 6개월을 선고받았다. 인민망은 ‘법치국가에 법의 예외 지대는 없다’는 제목의 논평을 통해...",
       "category": "국제·외교",
       "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-23 10:25:47",
+      "key": "https://news.jtbc.co.kr/article/NB12334382?influxDiv=NAVER",
+      "link": "https://n.news.naver.com/mnews/article/437/0000526956?sid=102",
+      "originallink": "https://news.jtbc.co.kr/article/NB12334382?influxDiv=NAVER",
+      "title": "'대법관 증인 신청' 놓고 공방…\"신문 자체가 재판 독립 침해\"",
+      "summary": "오는 29일 열리는 첫 변론준비기일에선 현직 대법관들의 증인 채택 여부를 놓고 양측의 치열한 공방이 예상됩니다.",
+      "description": "국회 탄핵소추단 측이 조 대법원장 탄핵심판에 전·현직 대법관을 포함한 30여 명을 증인으로 신청한 것으로 파악됐습니다. 조 대법원장 측은 사법권의 독립을 침해한다며 맞섰습니다. 양측은 오는 29일 첫...",
+      "category": "사회",
+      "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-23 10:25:47",
+      "key": "https://www.khan.co.kr/article/202612230941001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003490721?sid=104",
+      "originallink": "https://www.khan.co.kr/article/202612230941001",
+      "title": "아르헨 축구 영웅 마라도나 주치의, 사망 책임으로 징역 10년형 선고",
+      "summary": "아르헨티나의 축구 영웅 디에고 마라도나의 사망과 관련해 기소된 의료진 6명 전원에게 유죄 판결이 내려졌다.",
+      "description": "아르헨티나 매체 라나시온과 AP·AFP통신은 22일(현지시간) 아르헨티나 부에노스아이레스주 산이시드로 법원... 법원 밖에서는 마라도나의 팬들이 모여 판결 결과에 환호했다. 장녀 달마 마라도나는 선고 후 “이번 판결로...",
+      "category": "국제·외교",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-23 10:25:47",
+      "key": "https://news.jtbc.co.kr/article/NB12334321?influxDiv=NAVER",
+      "link": "https://n.news.naver.com/mnews/article/437/0000526862?sid=102",
+      "originallink": "https://news.jtbc.co.kr/article/NB12334321?influxDiv=NAVER",
+      "title": "내일 오후8시 신촌-여의도 '대법원장 탄핵규탄' 대학생 행진",
+      "summary": "내일(23일) 조희대 대법원장 탄핵을 규탄하는 대학생들이 서울 신촌과 여의도 일대에서 대규모 집회와 가두행진을 진행합니다.",
+      "description": "내일(23일) 조희대 대법원장 탄핵을 규탄하는 대학생들이 서울 신촌과 여의도 일대에서 대규모 집회와... 거리에서 대법원장 탄핵소추 규탄 총궐기대회를 시작합니다. 오늘(22일) 오후 1시 기준 서울대·연세대·고려대...",
+      "category": "교육",
+      "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-23 10:25:47",
+      "key": "https://www.joongang.co.kr/article/25490095",
+      "link": "https://n.news.naver.com/mnews/article/025/0003574598?sid=100",
+      "originallink": "https://www.joongang.co.kr/article/25490095",
+      "title": "김민석 “만나자”…총궐기 대학생들 “오늘은 독자 집회” 거절",
+      "summary": "김민석 더불어민주당 대표가 23일 국회에서 열린 최고위원회의에서 안경을 고쳐 쓰고 있다.",
+      "description": "김민석 더불어민주당 대표가 23일 전국 대학에서 조희대 대법원장 탄핵소추를 규탄하는 대학생들의 입장... 김 대표는 조 대법원장 탄핵소추를 규탄하는 대학생들이 이날 서울 신촌에서 대규모 집회를 열고 여의도...",
+      "category": "교육",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-23 10:25:47",
+      "key": "https://www.joongang.co.kr/article/25489919",
+      "link": "https://n.news.naver.com/mnews/article/025/0003574468?sid=102",
+      "originallink": "https://www.joongang.co.kr/article/25489919",
+      "title": "한미 군용기 교신 감청 중국군 출신 60대 남성, 징역 7년 구형",
+      "summary": "한미 군용기의 교신 내용을 감청해 중국으로 반출한 혐의로 구속기소된 중국군 출신 60대 남성에게 공소청이 징역 7년을 구형했다.",
+      "description": "수원지방공소청 평택지청은 22일 수원지법 평택지원 형사2부(부장판사 신윤주) 심리로 열린 중국 국적 마모씨(65)의 일반이적(利敵) 및 통신비밀보호법 위반 혐의 결심 공판에서 이같이 선고해달라고 재판부에 요청했다....",
+      "category": "사회",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-23 10:25:47",
+      "key": "https://www.hani.co.kr/arti/international/international_general/1293223.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002838091?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/international_general/1293223.html",
+      "title": "“옛 동독의 대물림된 35년 박탈감이 ‘대안당’ 키웠다”",
+      "summary": "흔히 떠올리는 반이민 정서보다, 통일 이후 35년간 대물림된 박탈감과 기성 정치에 대한 냉소가 대안당 승리의 진짜 동력이라는",
+      "description": "(현지시각) 한겨레와의 화상 인터뷰에서 동독을 휩쓴 ‘독일을 위한 대안’(AfD·대안당) 돌풍의 뿌리를 가족... 실제로 한 대안당 지지자는 그에게 “5년 뒤 아무것도 바뀌지 않고 법원 때문에 실패해도 그건 법원의 실패지...",
+      "category": "국제·외교",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-23 10:25:47",
+      "key": "https://www.khan.co.kr/article/202612220600021",
+      "link": "https://n.news.naver.com/mnews/article/032/0003490430?sid=104",
+      "originallink": "https://www.khan.co.kr/article/202612220600021",
+      "title": "전문가 “유럽 극우 부상은 기존 좌·우 정당 약화 탓···극우 의제 끌...",
+      "summary": "유럽 극우 전문가 카테리나 프로이오 프랑스 파리정치대학(시앙스포) 정치학과 교수는 기존 보수·진보 정당의 부진을 원인으로 꼽는다.",
+      "description": "최근 유럽 주요국에서 극우 정당이 세력을 넓히며 정치 구도를 흔들고 있다. 독일의 극우 정당 독일대안당... 이 법에 대해 프랑스 헌법재판소는 상당수 조항이 프랑스 헌법에 어긋난다고 판단했다. 이 법안에 마크롱...",
+      "category": "국제·외교",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-23 10:25:47",
+      "key": "https://www.khan.co.kr/article/202612212040005",
+      "link": "https://n.news.naver.com/mnews/article/032/0003490375?sid=104",
+      "originallink": "https://www.khan.co.kr/article/202612212040005",
+      "title": "일제 강제동원 조선인은 유골 수습 대상 아니라는 일본",
+      "summary": "전몰자 유골 수습 관련법에 국적 명시 없는데 한반도 출신 제외 후생성, 유족과 첫 교섭에서 밝혀…유족 측 “명백히 잘못된 해석”",
+      "description": "한국 국적의 재일조선인 3세인 이 여성은 지난 10월 할머니의 오빠 두 명에 대한 야스쿠니신사 합사 취소와 유골 조사·수습을 요구하는 소송을 도쿄지방재판소에 제기했다. 두 사람은 1920년대 한반도에서 일본으로...",
+      "category": "국제·외교",
+      "press": "경향신문"
     }
   ]
 }
