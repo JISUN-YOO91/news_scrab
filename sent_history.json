@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-23 10:25:47",
-  "count": 137,
+  "updated_at": "2026-12-24 10:30:22",
+  "count": 142,
   "entries": [
     {
       "sent_at": "2026-11-30 21:26:09",
@@ -1508,6 +1508,61 @@
       "description": "한국 국적의 재일조선인 3세인 이 여성은 지난 10월 할머니의 오빠 두 명에 대한 야스쿠니신사 합사 취소와 유골 조사·수습을 요구하는 소송을 도쿄지방재판소에 제기했다. 두 사람은 1920년대 한반도에서 일본으로...",
       "category": "국제·외교",
       "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-24 10:30:22",
+      "key": "https://news.jtbc.co.kr/article/NB12334621?influxDiv=NAVER",
+      "link": "https://n.news.naver.com/mnews/article/437/0000527182?sid=102",
+      "originallink": "https://news.jtbc.co.kr/article/NB12334621?influxDiv=NAVER",
+      "title": "[속보] 조희대 측 \"탄핵심판 재판관 기피 신청 잠정 보류\"",
+      "summary": "조희대 측 \"탄핵심판 재판관 기피 신청 잠정 보류\"",
+      "description": "조희대 측 \"탄핵심판 재판관 기피 신청 잠정 보류\"",
+      "category": "사회",
+      "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-24 10:30:22",
+      "key": "https://www.joongang.co.kr/article/25490219",
+      "link": "https://n.news.naver.com/mnews/article/025/0003574706?sid=102",
+      "originallink": "https://www.joongang.co.kr/article/25490219",
+      "title": "헌재, 재판소원 첫 인용…“대법원, 재판청구권 침해”",
+      "summary": "지난 3월 재판소원 제도가 도입된 이후 헌재가 청구를 받아들인 사례는 이번이 처음이다.",
+      "description": "대법원이 별도의 이유를 밝히지 않은 채 상고를 기각한 것은 재판청구권을 침해한 것이라는 헌법재판소의... 헌재는 23일 녹십자가 대법원 판결에 대해 제기한 재판소원 사건에서 재판관 전원일치 의견으로 “대법원...",
+      "category": "사회",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-24 10:30:22",
+      "key": "https://www.joongang.co.kr/article/25490496",
+      "link": "https://n.news.naver.com/mnews/article/025/0003574934?sid=100",
+      "originallink": "https://www.joongang.co.kr/article/25490496",
+      "title": "[속보] 배현진, ‘당원권 1년 정지 무효’ 소송 1심서 승소",
+      "summary": "배현진 국민의힘 의원이 자신에 대한 당원권 정지 징계무효 확인 소송 1심에서 승소했다.",
+      "description": "법원은 배 의원에게 내려진 당원권 정지 1년의 징계가 무효라고 판단했다. 배 의원이 승소하면서 장동혁 대표를 향한 친한계의 공세는 한층 거세질 것으로 전망된다. 서울남부지법 민사합의15부(윤찬영 부장)는 24일 배...",
+      "category": "정치",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-24 10:30:22",
+      "key": "https://www.hani.co.kr/arti/international/china/1293411.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002838283?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/china/1293411.html",
+      "title": "‘홍콩 민주화 인사’ 지미 라이, 병원 입원…징역 20년 복역 중",
+      "summary": "홍콩 국가보안법 위반 혐의 등으로 징역 20년을 선고받고 복역 중인 민주화 인사 지미 라이(79)가 병원에 입원한 것으로",
+      "description": "미국과 영국은 라이의 석방을 촉구했지만, 중국은 “외부 세력의 비방·선동”이라며 반발했다. 23일 홍콩... 변호인은 올해 1월 재판에서 라이가 고혈압과 당뇨병, 눈질환 등을 앓고 있으며 구금 기간 체중이 11㎏ 줄었다고...",
+      "category": "국제·외교",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-24 10:30:22",
+      "key": "https://www.hani.co.kr/arti/economy/economy_general/1293253.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002838121?sid=101",
+      "originallink": "https://www.hani.co.kr/arti/economy/economy_general/1293253.html",
+      "title": "독일 자동차산업 종사자 1년새 3만명 줄어…임금 양보에 업종 전환도",
+      "summary": "[세계를 덮친 중국 전기차] 독일 ② 흔들리는 자동차산업 일자리",
+      "description": "대변인은 한겨레와의 서면 인터뷰에서 “노동자들은 지난 2년간 합의에 따라 자신들의 몫을 다해왔다”며... 올리버 블루메 폭스바겐그룹 최고경영자(CEO)는 지난 4월 중국 협력업체들과 유럽 내 생산시설을 공유하는...",
+      "category": "경제",
+      "press": "한겨레"
     }
   ]
 }
