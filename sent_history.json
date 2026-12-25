@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24 10:30:22",
-  "count": 142,
+  "updated_at": "2026-12-25 10:22:21",
+  "count": 150,
   "entries": [
     {
       "sent_at": "2026-11-30 21:26:09",
@@ -1562,6 +1562,94 @@
       "summary": "[세계를 덮친 중국 전기차] 독일 ② 흔들리는 자동차산업 일자리",
       "description": "대변인은 한겨레와의 서면 인터뷰에서 “노동자들은 지난 2년간 합의에 따라 자신들의 몫을 다해왔다”며... 올리버 블루메 폭스바겐그룹 최고경영자(CEO)는 지난 4월 중국 협력업체들과 유럽 내 생산시설을 공유하는...",
       "category": "경제",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-25 10:22:21",
+      "key": "https://www.khan.co.kr/article/202612251001001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003491258?sid=104",
+      "originallink": "https://www.khan.co.kr/article/202612251001001",
+      "title": "네덜란드 법원, 메타 AI안경 판매 중단 명령 “사생활 침해 우려”",
+      "summary": "네덜란드 법원이 마크 저커버고 최고경영자(CEO)가 이끄는 메타에 네덜란드 내 스마트 안경 판매를 즉각 중단할 것을 명령했다.",
+      "description": "네덜란드 법원이 마크 저커버고 최고경영자(CEO)가 이끄는 메타에 네덜란드 내 스마트 안경 판매를 즉각... 암스테르담 지방법원은 24일(현지시간) 네덜란드 소비자·디지털 권리 단체들이 메타를 상대로 판매 중단 등을...",
+      "category": "국제·외교",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-25 10:22:21",
+      "key": "https://www.khan.co.kr/article/202612241024001",
+      "link": "https://n.news.naver.com/mnews/article/032/0003491019?sid=102",
+      "originallink": "https://www.khan.co.kr/article/202612241024001",
+      "title": "[속보]“최태원, 노소영에 9440억원 지급” 대법원 확정…9년 법정 다툼...",
+      "summary": "대법원 2부(주심 김성수 대법관)는 이날 최 회장과 노 관장의 재산분할 소송 재상고심에서 최 회장의 재상고를 기각했다.",
+      "description": "대법원이 24일 최태원 SK그룹 회장과 노소영 아트센터 나비 관장의 이혼에 따른 재산분할 소송 재상고심을... 대법원 2부(주심 김성수 대법관)는 이날 최 회장과 노 관장의 재산분할 소송 재상고심에서 최 회장의...",
+      "category": "사회",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-25 10:22:21",
+      "key": "https://www.joongang.co.kr/article/25490755",
+      "link": "https://n.news.naver.com/mnews/article/025/0003575172?sid=102",
+      "originallink": "https://www.joongang.co.kr/article/25490755",
+      "title": "“국회·법원 단어 쓰지 마라”…교육부 지침에 혼란스런 교사들",
+      "summary": "중학교 교사 C씨는 “이러다 보니 교사들 입장에서는 사실상 기관명을 쓰지 말라는 답변으로 해석할 수밖에 없다”고 했다.",
+      "description": "‘국회’, ‘법원’, ‘헌법재판소’ 등의 표현을 ‘입법기관’, ‘사법기관’, ‘헌법 관련 기관’으로 바꿔... 국회·법원·헌법재판소는 필수적으로 배워야 하는 헌법기관”이라며 “교과서에도 명시된 이 표현을...",
+      "category": "사회",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-25 10:22:21",
+      "key": "https://www.joongang.co.kr/article/25490630",
+      "link": "https://n.news.naver.com/mnews/article/025/0003575061?sid=100",
+      "originallink": "https://www.joongang.co.kr/article/25490630",
+      "title": "장동혁 ‘징계 정치’에 법원 “권한 남용”...張은 반탄 도보 행진",
+      "summary": "장동혁 국민의힘 대표의 ‘징계 정치’에 법원이 제동을 걸었다.",
+      "description": "장동혁 국민의힘 대표의 ‘징계 정치’에 법원이 제동을 걸었다. 서울남부지법 민사합의15부(윤찬영... 법원은 지난 3월에도 배 의원이 제기한 징계 효력정지 가처분 신청도 “재량권을 일탈·남용했다”는 이유로...",
+      "category": "정치",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-25 10:22:21",
+      "key": "https://news.jtbc.co.kr/article/NB12334670?influxDiv=NAVER",
+      "link": "https://n.news.naver.com/mnews/article/437/0000527231?sid=104",
+      "originallink": "https://news.jtbc.co.kr/article/NB12334670?influxDiv=NAVER",
+      "title": "크리스마스 선물값도 '더치페이'?…차액 달라는 전 여친, 법원 판단은",
+      "summary": "일본에서 헤어진 연인이 크리스마스 선물값 차액을 두고 법정 다툼을 벌인 끝에 여성이 승소했습니다.",
+      "description": "일본에서 헤어진 연인이 크리스마스 선물값 차액을 두고 법정 다툼을 벌인 끝에 여성이 승소했습니다. 오늘(24일) 일본 아사히신문에 따르면 두 사람은 수년 전 교제를 시작해 동거하면서 식비와 공과금 등 생활비를...",
+      "category": "국제·외교",
+      "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-25 10:22:21",
+      "key": "https://weekly.khan.co.kr/article/202612241901001",
+      "link": "https://n.news.naver.com/mnews/article/033/0000054303?sid=102",
+      "originallink": "https://weekly.khan.co.kr/article/202612241901001",
+      "title": "‘김민석 친형’ 김민웅, 대학생 총궐기에 “반지성 극치, 생각하는 힘...",
+      "summary": "‘김민석 친형’ 김민웅, 대학생 총궐기에 “반지성 극치, 생각하는 힘 폐허된 것”",
+      "description": "트럼프의 미국, 그리고 미국의 극우세력, 보수기득권 한국교회가 결합된 설계도라는 점을 분명하게 인식해야... 이어 “이런 기조에서 어제 조희대 탄핵 반대 주도세력 대학생들은 조희대 탄핵이 재판 결과에 불복하고...",
+      "category": "교육",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-25 10:22:21",
+      "key": "https://www.joongang.co.kr/article/25490576",
+      "link": "https://n.news.naver.com/mnews/article/025/0003575010?sid=104",
+      "originallink": "https://www.joongang.co.kr/article/25490576",
+      "title": "“삼권분립 지켜라”…日 언론도 韓 대학생 탄핵 반대 앞다퉈 보도",
+      "summary": "한국 대학가에서 확산하고 있는 대법원장 탄핵 반대 움직임에 일본 주요 언론이 잇따라 주목하고 있다.",
+      "description": "형사재판 절차에 위법성이 있었다는 점 등을 탄핵 사유로 제시했지만 “이 대통령과 여당의 정치적 보복이라는 인식이 확산하고 있다”고 보도했다. 일본 언론들은 특히 한국 현대사에서 대학생들이 정권에 맞서...",
+      "category": "국제·외교",
+      "press": "중앙일보"
+    },
+    {
+      "sent_at": "2026-12-25 10:22:21",
+      "key": "https://www.hani.co.kr/arti/international/international_general/1293624.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002838495?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/international_general/1293624.html",
+      "title": "시위자 친 뺑소니범을…독일 첫 극우 주정부 ‘법무부 요직’ 임명",
+      "summary": "카셀은 대안당 청년조직 ‘젊은대안(JA)’ 노르트라인베스트팔렌주 대표를 지냈다.",
+      "description": "카셀은 2019년 쾰른에서 열린 대안당 행사 직후 신호등 앞에서 좌파 시위대를 차량으로 들이받은 뒤 달아난 사건으로 2024년 2월 법원에서 중상해 및 뺑소니 혐의가 인정돼 징역 7개월에 집행유예를 선고받았다. 법원은 그의...",
+      "category": "국제·외교",
       "press": "한겨레"
     }
   ]
