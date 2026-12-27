@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-26 10:13:18",
-  "count": 162,
+  "updated_at": "2026-12-27 09:52:06",
+  "count": 167,
   "entries": [
     {
       "sent_at": "2026-11-30 21:26:09",
@@ -1783,6 +1783,61 @@
       "description": "그래서 우리가 잘해야 되고 동남아에 대한 역사를 좀 봐야 돼요. 이게 태국하고 캄보디아 문제를 논의하는 건... 예를 들면 일본이나 미국이나 다른 나라가 우리나라에서 범죄를 저질러서 그건 우리나라에서 재판을 받고...",
       "category": "정치",
       "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-27 09:52:06",
+      "key": "https://news.jtbc.co.kr/article/NB12334911?influxDiv=NAVER",
+      "link": "https://n.news.naver.com/mnews/article/437/0000527470?sid=100",
+      "originallink": "https://news.jtbc.co.kr/article/NB12334911?influxDiv=NAVER",
+      "title": "정점식, 이 대통령 필리버스터 철회 요청에 \"대법원장 탄핵에 대한 입장...",
+      "summary": "정점식 국민의힘 원내대표는 오늘(26일) 페이스북을 통해 \"대법원장 탄핵소추에 저항하기 위해 시작된 필리버스터\"라고 밝혔습니다.",
+      "description": "정점식 국민의힘 원내대표는 오늘(26일) 페이스북을 통해 \"대법원장 탄핵소추에 저항하기 위해 시작된 필리버스터\"라고 밝혔습니다. 그러면서 이 대통령을 향해 \"대법원장 탄핵에 대한 입장부터 표명하길 바란다\"고...",
+      "category": "정치",
+      "press": "JTBC"
+    },
+    {
+      "sent_at": "2026-12-27 09:52:06",
+      "key": "https://www.hani.co.kr/arti/politics/assembly/1293780.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002838651?sid=100",
+      "originallink": "https://www.hani.co.kr/arti/politics/assembly/1293780.html",
+      "title": "[웁스구라] 조희대 외치며 한동훈 생각…장동혁이 걷는 이유",
+      "summary": "조희대 외치며 한동훈 생각…장동혁이 걷는 이유",
+      "description": "“이게 다 한동훈이 때문이야” 조희대 대법원장을 탄핵한 더불어민주당을 규탄하는 김은혜 국민의힘 의원의 연설이 이어지는 가운데 한 손에는 대법원장 탄핵을 규탄하는 손팻말을 든 60대 중후반 정도로 보이는 한...",
+      "category": "정치",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-27 09:52:06",
+      "key": "https://weekly.khan.co.kr/article/202612270827001",
+      "link": "https://n.news.naver.com/mnews/article/033/0000054371?sid=102",
+      "originallink": "https://weekly.khan.co.kr/article/202612270827001",
+      "title": "조희대 탄핵에 반대하지만…“대학생 여러분, 민주주의는 그런 것입니다...",
+      "summary": "전국 대학 총학생회 공동행동 시국선언문에 대한 공개 반론 “내 마음에 들지 않는 표결은 민주주의가 아닙니다”라는 역설",
+      "description": "“나는 조희대 대법원장의 파면에는 반대하지 않지만, 국회가 12월 10일에 가결한 탄핵소추안에는 반대한다.... 이안은 자신도 조희대 대법원장 탄핵소추안에 반대한다고 밝혔다. 국회가 가결한 256쪽 분량의...",
+      "category": "교육",
+      "press": "경향신문"
+    },
+    {
+      "sent_at": "2026-12-27 09:52:06",
+      "key": "https://www.hani.co.kr/arti/international/international_general/1293776.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002838647?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/international_general/1293776.html",
+      "title": "중국계 미국 이민자 살해에 깔린 인종주의 [.txt]",
+      "summary": "이런 보도들을 통해 아시아계를 이민자 집단의 성공 모델로 보는 시각이 널리 퍼졌다.",
+      "description": "연방대법원은 2023년 이 소송에서 소수인종 우대 정책을 위헌으로 판단했다. 하지만 이 소송이 아시아계와 흑인을 대립시키고, 모범 소수집단 신화를 되풀이했다는 비판도 나왔다. 실제로 아시아계는 소득이나 교육...",
+      "category": "국제·외교",
+      "press": "한겨레"
+    },
+    {
+      "sent_at": "2026-12-27 09:52:06",
+      "key": "https://www.hani.co.kr/arti/international/international_general/1293580.html",
+      "link": "https://n.news.naver.com/mnews/article/028/0002838451?sid=104",
+      "originallink": "https://www.hani.co.kr/arti/international/international_general/1293580.html",
+      "title": "‘사형 선고’ 하시나 전 총리 26일 귀국 예고…방글라 유혈 충돌 우려",
+      "summary": "이날 보좌진이 새로운 귀국 날짜와 방법을 발표하면서 실제 하시나 전 총리가 언제 어떤 방법으로 귀국할지 관심이 모이고 있다.",
+      "description": "예상된다고 영국 비비시(BBC)는 전망했다. 방글라데시 경찰과 인권단체에 따르면, 지난달부터 하시나 전... 지난해 11월 방글라데시 국제범죄재판소는 반인도적 범죄를 저지른 혐의로 궐석 상태에서 그에게 사형 선고를...",
+      "category": "국제·외교",
+      "press": "한겨레"
     }
   ]
 }
